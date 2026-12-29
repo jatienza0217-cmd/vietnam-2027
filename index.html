@@ -99,6 +99,72 @@
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
+
+    /* Drag, reorder & swipe-to-delete animations */
+    .activity-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+    .activity-swipe-bg {
+      position: absolute;
+      inset: 0;
+      background: #e11d48;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 1.25rem;
+      color: #ffffff;
+      opacity: 0;
+      transition: opacity 0.18s ease, background-color 0.18s ease;
+      pointer-events: none;
+    }
+    .activity-swipe-bg.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .activity-swipe-bg .trash-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      transform: scale(0.85);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .activity-swipe-bg.is-armed {
+      background: #be123c;
+    }
+    .activity-swipe-bg.is-armed .trash-content {
+      transform: scale(1.12);
+    }
+    .activity-card-draggable {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+    }
+    .activity-card-draggable.is-dragging {
+      position: relative;
+      z-index: 50;
+      opacity: 1;
+      transform: scale(1.02);
+      box-shadow: 0 18px 38px rgba(27, 83, 84, 0.24);
+    }
+    .activity-row-item {
+      position: relative;
+    }
+    .activity-card-wrap {
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .activity-row-item.is-dragging-row {
+      z-index: 50;
+    }
+    .activity-row-drop-target {
+      border-color: #1B5354 !important;
+      box-shadow: 0 0 0 2px rgba(27, 83, 84, 0.22);
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#EAEEED]">
@@ -362,13 +428,18 @@
           </span>
         </header>
 
-        <!-- Horizontal Day Selector Pills -->
-        <div id="dayFilterPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Horizontal Day-Card Strip (Taiwan 2026 style) -->
+        <div id="dayFilterPills" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 pt-0.5">
           <!-- Populated dynamically by JS -->
         </div>
 
-        <!-- Day Cards Container -->
-        <div id="itineraryList" class="space-y-5">
+        <!-- Selected Day Header Row with Action Buttons -->
+        <div id="itineraryDayHeader" class="flex items-center justify-between gap-3 pt-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Timeline Layout Container -->
+        <div id="itineraryList" class="space-y-1">
           <!-- Populated dynamically by JS -->
         </div>
 
@@ -379,20 +450,32 @@
       <!-- ===================================== -->
       <section id="tab-explore" class="view-panel hidden space-y-4">
 
-        <header class="pt-1 flex items-center justify-between">
+        <header class="pt-1 flex items-center justify-between gap-2">
           <div>
             <h1 class="text-2xl font-extrabold text-charcoal tracking-tight">Explore</h1>
             <p class="text-sm text-slateMuted font-medium">55 curated shops, eats & cafés</p>
           </div>
-          <button
-            id="exploreSavedToggle"
-            onclick="setExploreFilter(activeExploreCategory === 'Saved' ? 'All' : 'Saved')"
-            class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-charcoal shadow-wander flex items-center gap-1.5 transition hover:border-tealPrimary"
-          >
-            <span id="exploreSavedHeart" class="text-slateMuted">♡</span>
-            <span id="exploreSavedCount">0</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="togglePlacesDiagDetail()"
+              class="px-2.5 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slateMuted shadow-wander flex items-center gap-1.5 hover:border-tealPrimary transition"
+            >
+              <span id="placesDiagDot" class="w-1.5 h-1.5 rounded-full bg-sageSoft"></span>
+              <span id="placesDiagText">Places Photos</span>
+            </button>
+            <button
+              id="exploreSavedToggle"
+              onclick="setExploreFilter(activeExploreCategory === 'Saved' ? 'All' : 'Saved')"
+              class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-charcoal shadow-wander flex items-center gap-1.5 transition hover:border-tealPrimary"
+            >
+              <span id="exploreSavedHeart" class="text-slateMuted">♡</span>
+              <span id="exploreSavedCount">0</span>
+            </button>
+          </div>
         </header>
+
+        <div id="placesDiagBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[11px] text-amber-900 font-medium leading-relaxed"></div>
 
         <!-- Live Search Bar -->
         <div class="relative">
@@ -703,6 +786,115 @@
       </div>
     </div>
 
+    <!-- Edit / Add Activity Modal (Taiwan 2026 style, NO transit options) -->
+    <div id="activityModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center">
+      <div class="modal-backdrop absolute inset-0 bg-tealDark/50 backdrop-blur-xs" onclick="closeActivityModal()"></div>
+      <div class="modal-sheet relative z-10 w-full max-w-[480px] md:max-w-[520px] bg-white rounded-t-[28px] md:rounded-[28px] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+        <div class="px-5 pt-5 pb-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h2 id="activityModalHeading" class="text-lg font-extrabold text-charcoal">Edit Activity</h2>
+          <button
+            onclick="closeActivityModal()"
+            aria-label="Close modal"
+            class="w-8 h-8 rounded-full bg-canvas text-slateMuted hover:text-charcoal flex items-center justify-center font-bold transition"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form id="activityForm" onsubmit="saveActivityForm(event)" class="p-5 overflow-y-auto space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="actSlot" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Time Slot</label>
+              <select id="actSlot" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealPrimary/30">
+                <option value="Morning">Morning</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Dinner">Dinner</option>
+                <option value="Night">Night</option>
+                <option value="All Day">All Day</option>
+              </select>
+            </div>
+            <div>
+              <label for="actClock" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Time (optional)</label>
+              <input id="actClock" type="text" placeholder="e.g. 13:50" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal placeholder:text-slateMuted/60 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30" />
+            </div>
+          </div>
+
+          <div>
+            <label for="actCategory" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Category</label>
+            <select id="actCategory" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealPrimary/30">
+              <option value="Flight">Flight</option>
+              <option value="Food">Food</option>
+              <option value="Cafe">Cafe</option>
+              <option value="Sightseeing">Sightseeing</option>
+              <option value="Tour">Tour</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Chill">Chill</option>
+              <option value="Nightlife">Nightlife</option>
+              <option value="Shopping">Shopping</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="actTitle" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Activity Title</label>
+            <input id="actTitle" type="text" required placeholder="e.g. Check-in: Beachfront Hotel" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-charcoal placeholder:text-slateMuted/60 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30" />
+          </div>
+
+          <div>
+            <label for="actNotes" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Description / Notes</label>
+            <textarea id="actNotes" rows="3" placeholder="Optional ETD/ETA, address, or notes..." class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal placeholder:text-slateMuted/60 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label for="actChecklist" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Checklist Items <span class="font-normal normal-case">(comma-separated)</span></label>
+            <textarea id="actChecklist" rows="2" placeholder="e.g. Withdraw VND cash, Pick up eSIM" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal placeholder:text-slateMuted/60 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 resize-none"></textarea>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="actShowChecklist" type="checkbox" checked class="w-4 h-4 rounded text-tealPrimary accent-tealPrimary" />
+              <span class="text-xs font-semibold text-charcoal">Show checklist checkbox on timeline</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="actCompleted" type="checkbox" class="w-4 h-4 rounded text-tealPrimary accent-tealPrimary" />
+              <span class="text-xs font-semibold text-charcoal">Completed (mark as done)</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="actMapLink" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Google Maps Link (optional)</label>
+            <input id="actMapLink" type="text" placeholder="https://maps.google.com/... or place name" class="w-full bg-canvas border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal placeholder:text-slateMuted/60 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30" />
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
+            <button
+              id="actDeleteBtn"
+              type="button"
+              onclick="deleteCurrentActivity()"
+              class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 transition"
+            >
+              Delete
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                onclick="closeActivityModal()"
+                class="px-4 py-2.5 rounded-xl bg-canvas text-slateMuted text-xs font-bold hover:text-charcoal transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="px-5 py-2.5 rounded-xl bg-tealPrimary text-white text-xs font-bold shadow-wander hover:bg-tealDark transition active:scale-[0.98]"
+              >
+                Save Activity
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -712,6 +904,7 @@
     const PHOTOS = {
       halong: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80',
       danang: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80',
+      banahills: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=800&q=80',
       hoian: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
       hanoi: 'https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=800&q=80',
       pho: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80',
@@ -732,231 +925,400 @@
       `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
     /* =========================================================================
-     * TAB 2 DATA: ITINERARY (Strictly from Vietnam 2027 Spreadsheet)
+     * TAB 2 DATA: DEFAULT ITINERARY (Vietnam 2027 · Jan 23 – Jan 30)
      * ========================================================================= */
-    const ITINERARY_DAYS = [
+    const DEFAULT_ITINERARY_DAYS = [
       {
         day: 'Day 1',
+        dow: 'Sat',
+        dayNum: '23',
         date: 'Sat, Jan 23',
+        city: 'Da Nang',
+        weatherIcon: '🌤️',
+        weatherLabel: '24°C',
         title: 'Da Nang Arrival',
         photo: PHOTOS.danang,
         items: [
           {
-            time: 'Lunch',
+            id: 'd1-1',
+            slot: 'Lunch',
+            time: '11:30',
             title: 'Meet @ Ninoy Aquino International Airport Terminal 1',
             category: 'Flight',
             notes: 'Meetup for outbound flight to Da Nang.',
             mapQuery: 'Ninoy Aquino International Airport Terminal 1',
+            showChecklist: true,
+            completed: false,
+            checklist: [
+              { text: 'Check-in online / boarding pass', done: false },
+              { text: 'Vietnam e-visa / passport ready', done: false },
+            ],
           },
           {
-            time: 'Afternoon',
+            id: 'd1-2',
+            slot: 'Afternoon',
+            time: '13:50',
             title: 'Flight to Da Nang (AirAsia Z2 824)',
             category: 'Flight',
             notes: 'ETD 13:50 → ETA 15:20 · Check-in Beachfront Hotel · Early Dinner @ LUK LAK, Nhà hàng Madame Lân, or Nhà hàng Nhà Gỗ Việt Đà Nẵng.',
             mapQuery: 'Da Nang International Airport',
+            showChecklist: true,
+            completed: false,
+            checklist: [
+              { text: 'Withdraw VND cash', done: false },
+              { text: 'Pick up eSIM / SIM card', done: false },
+            ],
           },
           {
-            time: 'Dinner / Night',
+            id: 'd1-3',
+            slot: 'Night',
+            time: '19:30',
             title: 'Han River Walk & Dragon Bridge',
             category: 'Sightseeing',
             notes: 'Fire & water show Sat/Sun at 9:00 PM; east bank Tran Hung Dao for close view, Bach Dang riverfront for dry full view. Pair with Chợ Đêm Sơn Trà Night Market.',
             mapQuery: 'Dragon Bridge Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 2',
+        dow: 'Sun',
+        dayNum: '24',
         date: 'Sun, Jan 24',
+        city: 'Da Nang',
+        weatherIcon: '⛅',
+        weatherLabel: '22°C',
         title: 'Ba Na Hills',
-        photo: PHOTOS.danang,
+        photo: PHOTOS.banahills,
         items: [
           {
-            time: 'Morning – Afternoon',
+            id: 'd2-1',
+            slot: 'Morning',
+            time: '08:00',
             title: 'Ba Na Hills SunWorld',
             category: 'Tour',
             notes: 'RT bus/private transfer + tix on Klook · Hoi An Cable Car, Golden Bridge & Flower Gardens, Funiculars, French Village, Fantasy Park & Alpine Coaster, Debay Wine Cellar.',
             mapQuery: 'Sun World Ba Na Hills Da Nang Vietnam',
+            showChecklist: true,
+            completed: false,
+            checklist: [
+              { text: 'Bring light jacket for summit', done: false },
+              { text: 'Download Klook QR tickets', done: false },
+            ],
           },
           {
-            time: 'Dinner',
+            id: 'd2-2',
+            slot: 'Dinner',
+            time: '18:30',
             title: 'Bánh Xèo 76 or Hải sản Quang Trường',
             category: 'Food',
             notes: 'Local banh xeo dinner stop after returning to Da Nang.',
             mapQuery: 'Bánh Xèo 76 Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 3',
+        dow: 'Mon',
+        dayNum: '25',
         date: 'Mon, Jan 25',
+        city: 'Da Nang · Hoi An',
+        weatherIcon: '☀️',
+        weatherLabel: '25°C',
         title: 'Da Nang → Hoi An',
         photo: PHOTOS.hoian,
         items: [
           {
-            time: 'Morning',
+            id: 'd3-1',
+            slot: 'Morning',
+            time: '07:00',
             title: 'My Khe Beach · Breakfast · Marble Mountains',
             category: 'Sightseeing',
             notes: 'Sunrise @ My Khe Beach · Bfast @ Grandma Vượng’s Artisan Banh Mi & Charcuterie · Coffee: Cà Phê Muối Huế - Bản (Hue Salt Coffee) · The Marble Mountains.',
             mapQuery: 'The Marble Mountains Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Lunch',
+            id: 'd3-2',
+            slot: 'Lunch',
+            time: '12:00',
             title: 'Quán cơm Sơn Phạm · White Rose Restaurant',
             category: 'Food',
             notes: 'Grilled pork broken rice & crispy pork belly at Sơn Phạm; white rose dumplings & Hoi An pizza / fried wonton at White Rose Restaurant.',
             mapQuery: 'White Rose Restaurant Hoi An Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Afternoon',
+            id: 'd3-3',
+            slot: 'Afternoon',
+            time: '15:00',
             title: 'Madam Khanh · Hoi An Old Town',
-            category: 'Explore',
+            category: 'Sightseeing',
             notes: 'Madam Khanh - The Banh Mi Queen · Hoi An Old Town - Hoàng Diệu Street promenade.',
             mapQuery: 'Madam Khanh The Banh Mi Queen Hoi An',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Dinner',
+            id: 'd3-4',
+            slot: 'Dinner',
+            time: '18:30',
             title: 'Quán Cao lầu Bá Lễ · Boat ride (?)',
             category: 'Food',
             notes: 'Cao Lau dry noodles w/ char siu pork · Optional evening boat ride.',
             mapQuery: 'Quán Cao lầu Bá Lễ Hoi An Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 4',
+        dow: 'Tue',
+        dayNum: '26',
         date: 'Tue, Jan 26',
+        city: 'Da Nang',
+        weatherIcon: '🌤️',
+        weatherLabel: '24°C',
         title: 'Da Nang Chill',
         photo: PHOTOS.cafeAesthetic,
         items: [
           {
-            time: 'Morning',
+            id: 'd4-1',
+            slot: 'Morning',
+            time: '08:30',
             title: 'My Khe Beach · Lighthouse · Oslow Coffee',
             category: 'Chill',
             notes: 'Relaxed coastal morning. Alternate: Linh Ung Pagoda.',
             mapQuery: 'Oslow Coffee Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Lunch',
+            id: 'd4-2',
+            slot: 'Lunch',
+            time: '12:30',
             title: 'NU ĐỒ',
             category: 'Food',
             notes: 'Specialty noodle kitchen in Da Nang.',
             mapQuery: 'NU ĐỒ Kitchen Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Afternoon',
+            id: 'd4-3',
+            slot: 'Afternoon',
+            time: '15:00',
             title: 'Eggyolk Coffee · Đốm Café',
             category: 'Cafe',
             notes: 'Eggyolk Coffee - Đà Nẵng · Đốm Café (famous fat orange cat).',
             mapQuery: 'Eggyolk Coffee Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Dinner',
+            id: 'd4-4',
+            slot: 'Dinner',
+            time: '19:00',
             title: 'LUK LAK / Madame Lân / Nhà Gỗ Việt',
             category: 'Food',
             notes: 'Final Da Nang dinner pick.',
             mapQuery: 'Nhà hàng Madame Lân Da Nang Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 5',
+        dow: 'Wed',
+        dayNum: '27',
         date: 'Wed, Jan 27',
+        city: 'Hanoi',
+        weatherIcon: '🌫️',
+        weatherLabel: '16°C',
         title: 'Hanoi Arrival',
         photo: PHOTOS.hanoi,
         items: [
           {
-            time: 'Morning / Lunch',
+            id: 'd5-1',
+            slot: 'Morning',
+            time: '10:30',
             title: 'Flight to Hanoi',
             category: 'Flight',
             notes: 'Midday flight from Da Nang (DAD) to Hanoi (HAN).',
             mapQuery: 'Noi Bai International Airport Hanoi Vietnam',
+            showChecklist: true,
+            completed: false,
+            checklist: [
+              { text: 'Check-in domestic flight', done: false },
+              { text: 'Pack warm layers in carry-on', done: false },
+            ],
           },
           {
-            time: 'Afternoon',
+            id: 'd5-2',
+            slot: 'Afternoon',
+            time: '14:30',
             title: "Old Quarter · St. Joseph's Cathedral · Cafés",
             category: 'Sightseeing',
             notes: "Hotel @ Old Quarter · St. Joseph's Cathedral · Maison Marou Café Nha Tho · Loading T café (Miến Lươn Chân Cầm & Pho 10 Ly Quoc Su next door).",
             mapQuery: "St. Joseph's Cathedral Hanoi Vietnam",
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Dinner',
+            id: 'd5-3',
+            slot: 'Dinner',
+            time: '19:30',
             title: "Blake's House of Jazz (?) or Royal City",
             category: 'Nightlife',
             notes: 'Cozy live jazz night or dinner at Khu đô thị Royal City.',
             mapQuery: "Blake's House of Jazz Hanoi Vietnam",
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 6',
+        dow: 'Thu',
+        dayNum: '28',
         date: 'Thu, Jan 28',
+        city: 'Hanoi',
+        weatherIcon: '☁️',
+        weatherLabel: '15°C',
         title: 'Hanoi Landmarks',
         photo: PHOTOS.hanoi,
         items: [
           {
-            time: 'Morning',
+            id: 'd6-1',
+            slot: 'Morning',
+            time: '08:00',
             title: "Phở bò Tư Lùn · Ho Chi Minh's Mausoleum · Imperial Citadel",
             category: 'Sightseeing',
             notes: 'Start with beef phở, visit the Mausoleum & Imperial Citadel of Thang Long (Ca Bop Egg Coffee nearby).',
             mapQuery: 'Imperial Citadel of Thang Long Hanoi Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Lunch',
+            id: 'd6-2',
+            slot: 'Lunch',
+            time: '12:30',
             title: "Pizza 4P's Hanoi Centre",
             category: 'Food',
             notes: 'Reservations open 30 days out.',
             mapQuery: "Pizza 4P's Hanoi Centre",
+            showChecklist: true,
+            completed: false,
+            checklist: [
+              { text: 'Confirm reservation', done: false },
+            ],
           },
           {
-            time: 'Afternoon',
+            id: 'd6-3',
+            slot: 'Afternoon',
+            time: '15:00',
             title: 'Temple of Literature · Train Street',
             category: 'Sightseeing',
             notes: 'Visit the Temple of Literature then head to the most scenic part of Train Street.',
             mapQuery: 'Temple of Literature Hanoi Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Dinner',
+            id: 'd6-4',
+            slot: 'Dinner',
+            time: '19:00',
             title: 'Luk Lak Vietnamese Restaurant',
             category: 'Food',
             notes: 'Evening Vietnamese dining in Hanoi.',
             mapQuery: 'Luk Lak Vietnamese Restaurant Hanoi',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 7',
+        dow: 'Fri',
+        dayNum: '29',
         date: 'Fri, Jan 29',
+        city: 'Hanoi',
+        weatherIcon: '🌫️',
+        weatherLabel: '17°C',
         title: 'Incense Village',
         photo: PHOTOS.artShop,
         items: [
           {
-            time: 'Morning / Lunch',
+            id: 'd7-1',
+            slot: 'Morning',
+            time: '08:00',
             title: 'Incense Village + Hat Village Tour',
             category: 'Tour',
             notes: 'Quảng Phú Cầu Incense Village & Chuong Conical Hat Village.',
             mapQuery: 'Quang Phu Cau Incense Village Hanoi Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
           {
-            time: 'Dinner',
+            id: 'd7-2',
+            slot: 'Dinner',
+            time: '18:30',
             title: 'Phở Gà Nguyệt',
             category: 'Food',
             notes: 'Michelin Bib Gourmand chicken phở at 5B Phủ Doãn.',
             mapQuery: 'Phở Gà Nguyệt 5B Phủ Doãn Hanoi',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
       {
         day: 'Day 8',
+        dow: 'Sat',
+        dayNum: '30',
         date: 'Sat, Jan 30',
+        city: 'Ha Long Bay',
+        weatherIcon: '☁️',
+        weatherLabel: '16°C',
         title: 'Ha Long Bay?',
         photo: PHOTOS.halong,
         items: [
           {
-            time: 'Morning',
+            id: 'd8-1',
+            slot: 'All Day',
+            time: '07:30',
             title: 'Ha Long Bay?',
             category: 'Tour',
             notes: 'Full-day limestone karst cruise option from Hanoi.',
             mapQuery: 'Ha Long Bay Vietnam',
+            showChecklist: false,
+            completed: false,
+            checklist: [],
           },
         ],
       },
@@ -975,7 +1337,8 @@
         address: '105 Hàng Gai, Hoàn Kiếm, Hanoi',
         notes: 'VNXK export-surplus windbreakers, waterproof hiking jackets, fleeces, and travel backpacks.',
         photo: PHOTOS.outdoorGear,
-        mapQuery: 'The North Face Factory Outlet Original 105 Hang Gai Street Hoan Kiem',
+        mapQuery: '105 Hàng Gai, Hoàn Kiếm, Hanoi',
+        placeQueries: ['105 P. Hàng Gai, Hoàn Kiếm, Hà Nội', 'The North Face Factory Outlet Hang Gai Hanoi'],
       },
       {
         id: 'hs-2',
@@ -986,6 +1349,7 @@
         notes: 'Row of local boutiques, linenwear, embroidered apparel, and export-surplus outdoor gear.',
         photo: PHOTOS.shopping,
         mapQuery: 'Hàng Bông Street, Hoàn Kiếm, Hanoi',
+        placeQueries: ['Phố Hàng Bông, Hoàn Kiếm, Hà Nội', 'Hang Bong Street Hanoi'],
       },
       {
         id: 'hs-3',
@@ -996,6 +1360,7 @@
         notes: 'Boutique clothing, minimalist linen pieces, ceramic wares, and indie accessories near the Cathedral.',
         photo: PHOTOS.shopping,
         mapQuery: 'Nhà Chung Street, Hoàn Kiếm, Hanoi',
+        placeQueries: ['Phố Nhà Chung, Hoàn Kiếm, Hà Nội', 'Nha Chung Street Hanoi'],
       },
       {
         id: 'hs-4',
@@ -1006,6 +1371,7 @@
         notes: 'Compact streetware, casual basics, leather goods, and export-surplus racks tucked in the Old Quarter.',
         photo: PHOTOS.outdoorGear,
         mapQuery: 'Hàng Mành Street, Hoàn Kiếm, Hanoi',
+        placeQueries: ['Phố Hàng Mành, Hoàn Kiếm, Hà Nội', 'Phố Hàng Thùng, Hoàn Kiếm, Hà Nội'],
       },
       {
         id: 'hs-5',
@@ -1016,6 +1382,7 @@
         notes: 'Curated local fashion labels, streetwear tees, and minimalist everyday pieces.',
         photo: PHOTOS.shopping,
         mapQuery: 'The Gate Hanoi Old Quarter',
+        placeQueries: ['The Gate Old Quarter Hanoi', 'The Gate Hanoi Vietnam'],
       },
       {
         id: 'hs-6',
@@ -1026,6 +1393,7 @@
         notes: 'Export-surplus jackets, athleisure wear, outerwear layers, and practical travel apparel.',
         photo: PHOTOS.outdoorGear,
         mapQuery: 'LEMAO VietNam Factory Outlet Hanoi',
+        placeQueries: ['LEMAO Factory Outlet Hanoi', '10 Phan Chu Trinh Hanoi LEMAO'],
       },
       {
         id: 'hs-7',
@@ -1036,6 +1404,7 @@
         notes: 'Trendy local apparel, graphic tees, caps, and modern casualwear.',
         photo: PHOTOS.shopping,
         mapQuery: 'The Twenty Seven Klub Hanoi',
+        placeQueries: ['34 Đào Duy Từ, Hoàn Kiếm, Hà Nội', 'The Twenty Seven Klub Hanoi'],
       },
       {
         id: 'hs-8',
@@ -1046,6 +1415,7 @@
         notes: 'Handcrafted art prints, postcards, ceramic trinkets, tote bags, and thoughtful Hanoi souvenirs.',
         photo: PHOTOS.artShop,
         mapQuery: 'Gói Gém Cafe Souvenirs Local Art Store Hanoi',
+        placeQueries: ['74 Hàng Nón, Hoàn Kiếm, Hà Nội', 'Gói Gém Hanoi'],
       },
 
       // --- HANOI RESTAURANTS (13) ---
@@ -1058,6 +1428,7 @@
         notes: 'Michelin Bib Gourmand chicken phở — try Phở Đùi (chicken thigh) in broth or dry mixed (phở trộn) with peanuts & fried shallots.',
         photo: PHOTOS.pho,
         mapQuery: 'Phở Gà Nguyệt 5B Phủ Doãn Hanoi',
+        placeQueries: ['5B Phủ Doãn, Hoàn Kiếm, Hà Nội Phở Gà Nguyệt'],
       },
       {
         id: 'hr-2',
@@ -1068,6 +1439,7 @@
         notes: 'Crispy fried eel glass noodle soup (miến lươn nước) or dry mixed eel noodles (miến trộn).',
         photo: PHOTOS.pho,
         mapQuery: 'Miến Lươn Chân Cầm Hanoi',
+        placeQueries: ['1 Chân Cầm, Hoàn Kiếm, Hà Nội Miến Lươn'],
       },
       {
         id: 'hr-3',
@@ -1078,6 +1450,7 @@
         notes: 'Classic Hanoi beef phở — try Tái Chín (rare & well-done brisket) with crispy fried dough sticks (quẩy).',
         photo: PHOTOS.pho,
         mapQuery: 'Pho 10 Ly Quoc Su Hanoi',
+        placeQueries: ['10 Lý Quốc Sư, Hoàn Kiếm, Hà Nội Phở 10'],
       },
       {
         id: 'hr-4',
@@ -1088,6 +1461,7 @@
         notes: 'Rich, smoky traditional Northern beef phở served by a heritage family shop.',
         photo: PHOTOS.pho,
         mapQuery: 'Phở bò Tư Lùn Ấu Triệu Hanoi',
+        placeQueries: ['34 Ấu Triệu, Hoàn Kiếm, Hà Nội Phở Tư Lùn'],
       },
       {
         id: 'hr-5',
@@ -1098,6 +1472,7 @@
         notes: 'Burrata Parma Ham pizza, Crab Tomato Cream pasta, and house-made cheeses.',
         photo: PHOTOS.pizza,
         mapQuery: "Pizza 4P's Bao Khanh Hanoi",
+        placeQueries: ['11B Bảo Khánh, Hoàn Kiếm, Hà Nội Pizza 4P'],
       },
       {
         id: 'hr-6',
@@ -1108,6 +1483,7 @@
         notes: 'Smoky charcoal-grilled pork skewers marinated in lemongrass and honey, great as a quick snack.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Thịt xiên nướng 1 Hàng Điếu Hanoi',
+        placeQueries: ['1 Hàng Điếu, Hoàn Kiếm, Hà Nội'],
       },
       {
         id: 'hr-7',
@@ -1118,6 +1494,7 @@
         notes: 'Approachable traditional Vietnamese home-style dishes, spring rolls, and classic Hanoi comfort sets.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Gánh Hà Nội restaurant',
+        placeQueries: ['115 Hàng Buồm, Hoàn Kiếm, Hà Nội Gánh'],
       },
       {
         id: 'hr-8',
@@ -1128,6 +1505,7 @@
         notes: 'Roast duck, duck spring rolls, duck phở, and crispy duck salad.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Don Duck Old Quarter Restaurant 29 Bat Dan Hanoi',
+        placeQueries: ['29 Bát Đàn, Hoàn Kiếm, Hà Nội Don Duck'],
       },
       {
         id: 'hr-9',
@@ -1138,6 +1516,7 @@
         notes: 'House-made burrata pizzas, Four Cheese pizza with honey, and seasonal appetizers.',
         photo: PHOTOS.pizza,
         mapQuery: "Pizza 4P's Trang Tien Hanoi",
+        placeQueries: ['43 Tràng Tiền, Hoàn Kiếm, Hà Nội Pizza 4P'],
       },
       {
         id: 'hr-10',
@@ -1148,6 +1527,7 @@
         notes: 'Elevated regional Vietnamese dishes — try their crispy pork belly, pomelo salad, and Hanoi classics.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Luk Lak Vietnamese Restaurant Hanoi',
+        placeQueries: ['4A Lê Thánh Tông, Hoàn Kiếm, Hà Nội Luk Lak'],
       },
       {
         id: 'hr-11',
@@ -1158,6 +1538,7 @@
         notes: 'Iconic charcoal-grilled pork patties & belly with rice vermicelli, herbs, and crispy seafood spring rolls.',
         photo: PHOTOS.pho,
         mapQuery: 'Bún chả Hương Liên Hanoi',
+        placeQueries: ['24 Lê Văn Hưu, Hai Bà Trưng, Hà Nội Bún Chả'],
       },
       {
         id: 'hr-12',
@@ -1168,6 +1549,7 @@
         notes: 'Silky steamed rice rolls filled with minced pork and wood-ear mushrooms, served with warm dipping sauce.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Bánh Cuốn Bà Xuân 16 Dốc Hoè Nhai Hanoi',
+        placeQueries: ['16 Hoè Nhai, Ba Đình, Hà Nội Bánh Cuốn'],
       },
       {
         id: 'hr-13',
@@ -1178,6 +1560,7 @@
         notes: 'Crispy fried fish noodle soup with dill, tomatoes, and tangy Northern broth.',
         photo: PHOTOS.pho,
         mapQuery: 'Bún cá Hương Thuỷ Hồng Phúc Hanoi',
+        placeQueries: ['35 Nguyễn Trung Trực, Ba Đình, Hà Nội Bún Cá'],
       },
 
       // --- HANOI CAFES & JAZZ (17) ---
@@ -1190,6 +1573,7 @@
         notes: 'Single-origin Vietnamese hot chocolate, cacao pastries, and bean-to-bar chocolate gifts.',
         photo: PHOTOS.dessert,
         mapQuery: 'Maison Marou Café Nha Tho Hanoi',
+        placeQueries: ['20 Nhà Thờ, Hoàn Kiếm, Hà Nội Maison Marou'],
       },
       {
         id: 'hc-2',
@@ -1200,6 +1584,7 @@
         notes: 'Cinnamon egg coffee served inside a charming French colonial balcony townhouse.',
         photo: PHOTOS.coffee,
         mapQuery: 'Loading T café 8 Chân Cầm Hanoi',
+        placeQueries: ['8 Chân Cầm, Hoàn Kiếm, Hà Nội Loading T'],
       },
       {
         id: 'hc-3',
@@ -1210,6 +1595,7 @@
         notes: 'Chilled almond jelly dessert soup with lychee, longan, and toasted almond flakes.',
         photo: PHOTOS.dessert,
         mapQuery: 'Chè khúc bạch Linh Linhh Hanoi',
+        placeQueries: ['12 Đường Thành, Hoàn Kiếm, Hà Nội Chè Khúc Bạch'],
       },
       {
         id: 'hc-4',
@@ -1220,6 +1606,7 @@
         notes: 'Traditional Hanoi chè bowls, sweet soups, and nostalgic desserts.',
         photo: PHOTOS.dessert,
         mapQuery: 'Little Bowl Hanoi',
+        placeQueries: ['46 Lãn Ông, Hoàn Kiếm, Hà Nội Little Bowl'],
       },
       {
         id: 'hc-5',
@@ -1230,6 +1617,7 @@
         notes: 'Intimate live jazz nights paired with classic cocktails and cozy speakeasy atmosphere.',
         photo: PHOTOS.jazz,
         mapQuery: "Blake's House of Jazz Hanoi",
+        placeQueries: ['64 Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội Jazz'],
       },
       {
         id: 'hc-6',
@@ -1240,6 +1628,7 @@
         notes: 'Vietnamese pour-overs, creamy egg coffee, and relaxed local seating.',
         photo: PHOTOS.coffee,
         mapQuery: 'Hanoi Coffee Culture',
+        placeQueries: ['45 Nguyễn Hữu Huân, Hoàn Kiếm, Hà Nội Coffee'],
       },
       {
         id: 'hc-7',
@@ -1250,6 +1639,7 @@
         notes: 'Minimalist warm-toned interiors, matcha lattes, and quiet afternoon vibes.',
         photo: PHOTOS.cafeAesthetic,
         mapQuery: 'STILL COLOR CAFÉ Hanoi',
+        placeQueries: ['32 Ngõ Thọ Xương, Hoàn Kiếm, Hà Nội STILL COLOR'],
       },
       {
         id: 'hc-8',
@@ -1260,6 +1650,7 @@
         notes: 'Tucked-away wooden courtyard café for reading, acoustic vibes, and smooth iced coffee.',
         photo: PHOTOS.cafeAesthetic,
         mapQuery: 'Tranquil Books & Coffee Hanoi',
+        placeQueries: ['5 Nguyễn Quang Bích, Hoàn Kiếm, Hà Nội Tranquil'],
       },
       {
         id: 'hc-9',
@@ -1270,6 +1661,7 @@
         notes: 'Signature whipped egg coffee with rich custard foam and nostalgic decor.',
         photo: PHOTOS.coffee,
         mapQuery: 'Ca Bop Egg Coffee Hanoi',
+        placeQueries: ['23B Hàng Vải, Hoàn Kiếm, Hà Nội Ca Bop'],
       },
       {
         id: 'hc-10',
@@ -1280,6 +1672,7 @@
         notes: 'Artisan drinks paired with cozy creative workshops and leafy ambiance.',
         photo: PHOTOS.cafeAesthetic,
         mapQuery: 'Terra Café & Workshops Hanoi',
+        placeQueries: ['14 Ngô Quyền, Hoàn Kiếm, Hà Nội Terra Cafe'],
       },
       {
         id: 'hc-11',
@@ -1290,6 +1683,7 @@
         notes: 'Larger flagship space for signature chocolate tarts, iced cacao, and gift bars.',
         photo: PHOTOS.dessert,
         mapQuery: 'Maison Marou Flagship Hanoi',
+        placeQueries: ['91 Thợ Nhuộm, Hoàn Kiếm, Hà Nội Maison Marou'],
       },
       {
         id: 'hc-12',
@@ -1300,6 +1694,7 @@
         notes: 'Iconic frozen coconut coffee (Cốt Dừa Cà Phê) in vintage wartime-retro interiors.',
         photo: PHOTOS.coffee,
         mapQuery: 'Cộng Cà Phê Hoàn Kiếm Hanoi',
+        placeQueries: ['68 Quán Sứ, Hoàn Kiếm, Hà Nội Cộng Cà Phê'],
       },
       {
         id: 'hc-13',
@@ -1310,6 +1705,7 @@
         notes: 'Calming tea sets, floral infusions, and refined afternoon pastries.',
         photo: PHOTOS.cafeAesthetic,
         mapQuery: 'The Lanes Café Tea Room Hanoi',
+        placeQueries: ['5 Hồ Xuân Hương, Hai Bà Trưng, Hà Nội The Lanes'],
       },
       {
         id: 'hc-14',
@@ -1320,6 +1716,7 @@
         notes: 'Crisp iced espresso drinks, minimalist takeaway bar, and specialty beans.',
         photo: PHOTOS.coffee,
         mapQuery: 'TOKA COFFEE STAND Hanoi',
+        placeQueries: ['9 Phạm Đình Hổ, Hai Bà Trưng, Hà Nội TOKA'],
       },
       {
         id: 'hc-15',
@@ -1330,6 +1727,7 @@
         notes: 'Heritage house combining specialty coffee with curated local art displays.',
         photo: PHOTOS.artShop,
         mapQuery: 'Engels Heritage Cafe Art Space Hanoi',
+        placeQueries: ['4 Nguyễn Trung Trực, Ba Đình, Hà Nội Engels'],
       },
       {
         id: 'hc-16',
@@ -1340,6 +1738,7 @@
         notes: 'Cozy neighborhood hangout near West Lake with friendly cats, shelves of books, and iced drinks.',
         photo: PHOTOS.catCafe,
         mapQuery: 'Oleoleo Coffee Books & Cats 63 Trúc Bạch Hanoi',
+        placeQueries: ['63 Trúc Bạch, Ba Đình, Hà Nội Oleoleo'],
       },
       {
         id: 'hc-17',
@@ -1350,6 +1749,7 @@
         notes: 'House-roasted Vietnamese specialty beans, cold brew, and relaxed Ba Đình vibe.',
         photo: PHOTOS.coffee,
         mapQuery: 'Su Quan Roastery Ba Đình Hanoi',
+        placeQueries: ['75/173 Hoàng Hoa Thám, Ba Đình, Hà Nội Su Quan Roastery'],
       },
 
       // --- DA NANG & HOI AN (17) ---
@@ -1362,6 +1762,7 @@
         notes: 'Riverside Vietnamese restaurant — try crispy pork belly, regional samplers, and tropical mocktails.',
         photo: PHOTOS.streetfood,
         mapQuery: 'LUK LAK Restaurant Da Nang',
+        placeQueries: ['Luk Lak Restaurant Da Nang Vietnam'],
       },
       {
         id: 'dh-2',
@@ -1372,6 +1773,7 @@
         notes: 'Lantern-lit courtyard serving classic Central Vietnamese dishes, spring rolls, and fresh seafood.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Nhà hàng Madame Lân Da Nang',
+        placeQueries: ['4 Bạch Đằng, Hải Châu, Đà Nẵng Madame Lân'],
       },
       {
         id: 'dh-3',
@@ -1382,6 +1784,7 @@
         notes: 'Traditional wooden-house dining with homestyle Vietnamese plates and grilled specialties.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Nhà hàng Nhà Gỗ Việt Đà Nẵng',
+        placeQueries: ['Nhà Gỗ Việt Đà Nẵng'],
       },
       {
         id: 'dh-4',
@@ -1392,6 +1795,7 @@
         notes: 'Crispy sizzling bánh xèo crepes wrapped in rice paper with herbs and rich peanut dipping sauce.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Bánh Xèo 76 Da Nang',
+        placeQueries: ['Bánh Xèo 76 Đà Nẵng'],
       },
       {
         id: 'dh-5',
@@ -1402,6 +1806,7 @@
         notes: 'Casual spot known for crispy bánh xèo and fresh Da Nang seafood dishes.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Hải sản Quang Trường Da Nang',
+        placeQueries: ['Hải sản Quang Trường Đà Nẵng'],
       },
       {
         id: 'dh-6',
@@ -1412,6 +1817,7 @@
         notes: 'Crusty artisan bánh mì packed with house-made charcuterie, pâté, and pickled veggies.',
         photo: PHOTOS.banhmi,
         mapQuery: 'Grandma Vượng Artisan Banh Mi Da Nang',
+        placeQueries: ['Grandma Vuong Banh Mi Da Nang'],
       },
       {
         id: 'dh-7',
@@ -1422,6 +1828,7 @@
         notes: 'Signature Hue salted cream coffee — rich, velvety, and balanced sweet-salty foam.',
         photo: PHOTOS.coffee,
         mapQuery: 'Cà Phê Muối Huế Bản Da Nang',
+        placeQueries: ['Cà Phê Muối Huế Bản Đà Nẵng'],
       },
       {
         id: 'dh-8',
@@ -1432,6 +1839,7 @@
         notes: 'Bright coastal minimalist café ideal for iced lattes and morning chill.',
         photo: PHOTOS.cafeAesthetic,
         mapQuery: 'Oslow Coffee Da Nang',
+        placeQueries: ['Oslow Coffee Đà Nẵng'],
       },
       {
         id: 'dh-9',
@@ -1442,6 +1850,7 @@
         notes: 'Elevated Central Vietnamese noodle bowls (Mì Quảng) with bright herbs and savory broth.',
         photo: PHOTOS.pho,
         mapQuery: 'NU ĐỒ Kitchen Da Nang',
+        placeQueries: ['NU ĐỒ Đà Nẵng'],
       },
       {
         id: 'dh-10',
@@ -1452,6 +1861,7 @@
         notes: 'Thick, frothy egg coffee and creative espresso drinks in a warm aesthetic space.',
         photo: PHOTOS.coffee,
         mapQuery: 'Eggyolk Coffee Đà Nẵng',
+        placeQueries: ['Eggyolk Coffee Da Nang Vietnam'],
       },
       {
         id: 'dh-11',
@@ -1462,6 +1872,7 @@
         notes: 'Relaxed local café famous for its adorable fat orange cat and cozy corners.',
         photo: PHOTOS.catCafe,
         mapQuery: 'Đốm Café Da Nang',
+        placeQueries: ['Đốm Café Đà Nẵng'],
       },
       {
         id: 'dh-12',
@@ -1472,6 +1883,7 @@
         notes: 'Street food stalls, grilled seafood skewers, fruit shakes, and souvenirs right by Dragon Bridge.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Son Tra Night Market Da Nang',
+        placeQueries: ['Chợ Đêm Sơn Trà Đà Nẵng'],
       },
       {
         id: 'dh-13',
@@ -1482,6 +1894,7 @@
         notes: 'Smoky grilled pork broken rice and crispy pork belly plates.',
         photo: PHOTOS.streetfood,
         mapQuery: 'Quán cơm Sơn Phạm Hoi An',
+        placeQueries: ['Quán cơm Sơn Phạm Hội An'],
       },
       {
         id: 'dh-14',
@@ -1492,6 +1905,7 @@
         notes: 'Iconic delicate white rose dumplings and crispy "Hoi An pizza" (fried wontons).',
         photo: PHOTOS.streetfood,
         mapQuery: 'White Rose Restaurant Hoi An',
+        placeQueries: ['533 Hai Bà Trưng, Hội An White Rose'],
       },
       {
         id: 'dh-15',
@@ -1502,6 +1916,7 @@
         notes: 'Loaded mixed bánh mì with house sauces, grilled meats, herbs, and crispy baguette.',
         photo: PHOTOS.banhmi,
         mapQuery: 'Madam Khanh The Banh Mi Queen Hoi An',
+        placeQueries: ['115 Trần Cao Vân, Hội An Madam Khanh'],
       },
       {
         id: 'dh-16',
@@ -1512,6 +1927,7 @@
         notes: 'Authentic Cao Lầu chewy dry noodles topped with char siu pork, greens, and crispy crackers.',
         photo: PHOTOS.pho,
         mapQuery: 'Quán Cao lầu Bá Lễ Hoi An',
+        placeQueries: ['49/3 Trần Hưng Đạo, Hội An Cao Lầu Bá Lễ'],
       },
       {
         id: 'dh-17',
@@ -1522,6 +1938,7 @@
         notes: 'Lantern-lit riverside stroll, heritage yellow shophouses, leather goods, and handcrafted souvenirs.',
         photo: PHOTOS.hoian,
         mapQuery: 'Hoàng Diệu Street Hoi An Old Town',
+        placeQueries: ['Hoi An Ancient Town, Quảng Nam, Vietnam', 'Hoàng Diệu, Hội An, Quảng Nam'],
       },
     ];
 
@@ -1531,6 +1948,45 @@
     const KEY = 'AIzaSyB7XZlvfHSKPMnt7EAS6ee3NjHFqcpVT60';
     const PLACES = 'https://places.googleapis.com/v1';
     const placeCache = new Map();
+    const diagState = { live: 0, fallback: 0, lastError: '', checked: false };
+
+    function updateDiagUI() {
+      const dot = document.getElementById('placesDiagDot');
+      const text = document.getElementById('placesDiagText');
+      if (!dot || !text) return;
+      if (KEY === 'PASTE_KEY_HERE') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+        text.textContent = 'Places Photos: key missing';
+        return;
+      }
+      if (diagState.live > 0) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        text.textContent = `Live Google Photos (${diagState.live})`;
+      } else if (diagState.fallback > 0) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        text.textContent = 'Fallback Photos (tap info)';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sageSoft';
+        text.textContent = 'Places Photos: ready';
+      }
+    }
+
+    function togglePlacesDiagDetail() {
+      const banner = document.getElementById('placesDiagBanner');
+      if (!banner) return;
+      if (!banner.classList.contains('hidden')) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const isLive = diagState.live > 0;
+      const errNote = diagState.lastError
+        ? `<br><span class="font-bold">Last error:</span> ${diagState.lastError}`
+        : '';
+      banner.innerHTML = isLive
+        ? `<strong>Google Places API active:</strong> Loaded ${diagState.live} live photo(s) from Google Maps (${diagState.fallback} fallback).`
+        : `<strong>Showing crisp fallback photos:</strong> Live Google Places requests were blocked or returned no photo. If your API key has HTTP referrer restrictions (e.g. restricted to <code>github.io</code>), sandboxed preview iframes cannot load live photos—it will work once deployed on your allowed domain.${errNote}`;
+      banner.classList.remove('hidden');
+    }
 
     async function placesApi(url, mask, body) {
       const res = await fetch(url, {
@@ -1538,26 +1994,75 @@
         headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': KEY, 'X-Goog-FieldMask': mask },
         body: body && JSON.stringify(body),
       });
-      if (!res.ok) throw new Error(`Places ${res.status}: ${await res.text()}`);
+      if (!res.ok) {
+        const msg = `Places HTTP ${res.status}`;
+        diagState.lastError = msg;
+        throw new Error(`${msg}: ${await res.text()}`);
+      }
       return res.json();
+    }
+
+    function placeQueriesFor(spot) {
+      const list = [
+        ...(spot.placeQueries || []),
+        spot.mapQuery,
+        `${spot.name}, ${spot.address}`,
+      ].filter(Boolean);
+      return [...new Set(list)];
+    }
+
+    async function fetchPlaceDetails(id) {
+      const p = await placesApi(`${PLACES}/places/${id}`, 'rating,regularOpeningHours,photos');
+      return p?.photos?.length ? p : null;
     }
 
     async function loadPlace(spot) {
       const store = 'vn2027_pid_' + spot.mapQuery;
-      let id = localStorage.getItem(store);
-      if (!id) {
-        const found = await placesApi(`${PLACES}/places:searchText`, 'places.id', { textQuery: spot.mapQuery, pageSize: 1 });
-        id = found.places?.[0]?.id;
-        if (!id) return null;
-        localStorage.setItem(store, id);
+      const savedId = localStorage.getItem(store);
+      if (savedId) {
+        try {
+          const cachedPlace = await fetchPlaceDetails(savedId);
+          if (cachedPlace) return cachedPlace;
+        } catch {
+          localStorage.removeItem(store);
+        }
       }
-      return placesApi(`${PLACES}/places/${id}`, 'rating,regularOpeningHours,photos');
+
+      const queries = placeQueriesFor(spot);
+      let fallbackId = null;
+
+      for (const textQuery of queries) {
+        const found = await placesApi(`${PLACES}/places:searchText`, 'places.id,places.photos', {
+          textQuery,
+          regionCode: 'VN',
+          languageCode: 'en',
+          pageSize: 3,
+        });
+        const candidates = found.places || [];
+        const withPhoto = candidates.find((c) => c.photos?.length);
+        const chosen = withPhoto || candidates[0];
+        if (chosen?.id) {
+          localStorage.setItem(store, chosen.id);
+          if (withPhoto) return fetchPlaceDetails(chosen.id);
+          fallbackId = chosen.id;
+        }
+      }
+
+      return fallbackId ? fetchPlaceDetails(fallbackId) : null;
     }
 
     function getPlace(spot) {
       if (KEY === 'PASTE_KEY_HERE') return Promise.resolve(null);
       if (!placeCache.has(spot.id)) {
-        placeCache.set(spot.id, loadPlace(spot).catch((err) => {
+        placeCache.set(spot.id, loadPlace(spot).then((p) => {
+          if (p) diagState.live += 1;
+          else diagState.fallback += 1;
+          updateDiagUI();
+          return p;
+        }).catch((err) => {
+          diagState.fallback += 1;
+          if (!diagState.lastError) diagState.lastError = err.message || 'Network / referrer blocked';
+          updateDiagUI();
           console.warn(spot.name, err);
           placeCache.delete(spot.id);
           return null;
@@ -1607,7 +2112,7 @@
         info.textContent = placeSummary(p);
         info.classList.toggle('hidden', !info.textContent);
       });
-    });
+    }, { rootMargin: '120px' });
 
     function watchCards() {
       cardObserver.disconnect();
@@ -1629,13 +2134,609 @@
     /* =========================================================================
      * STATE MANAGEMENT
      * ========================================================================= */
+    const ITINERARY_STORAGE_KEY = 'wander_vn2027_itinerary_v2';
+    let itineraryDays = loadItineraryState();
     let activeTab = 'home';
-    let activeDayFilter = 'All';
+    let activeDayFilter = 'Day 1';
     let activeExploreCategory = 'All';
     let searchQuery = '';
     let favorites = JSON.parse(localStorage.getItem('wander_vn2027_favs') || '[]');
     let currentModalSpotId = null;
+    let collapsedChecklists = {};
+    let editingActivityRef = null; // { dayIdx, itemIdx } or null for new activity
 
+    const SLOT_ORDER = {
+      Morning: 1,
+      Lunch: 2,
+      Afternoon: 3,
+      Dinner: 4,
+      Night: 5,
+      'All Day': 6,
+    };
+
+    function parseTimeToMinutes(timeStr) {
+      if (!timeStr) return 9999;
+      const m = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return 9999;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    function sortDayItems(dayObj) {
+      if (!dayObj || !Array.isArray(dayObj.items)) return;
+      dayObj.items.sort((a, b) => {
+        const slotDiff = (SLOT_ORDER[a.slot] || 99) - (SLOT_ORDER[b.slot] || 99);
+        if (slotDiff !== 0) return slotDiff;
+        return parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time);
+      });
+    }
+
+    function loadItineraryState() {
+      try {
+        const raw = localStorage.getItem(ITINERARY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not load saved itinerary', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_ITINERARY_DAYS));
+    }
+
+    function saveItineraryState() {
+      localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
+    }
+
+    function resetItineraryToDefault() {
+      itineraryDays = JSON.parse(JSON.stringify(DEFAULT_ITINERARY_DAYS));
+      saveItineraryState();
+      collapsedChecklists = {};
+      renderDayFilterPills();
+      renderItinerary();
+    }
+
+    /* =========================================================================
+     * TAB 2: ITINERARY RENDERING (Taiwan 2026 Command Center Style)
+     * ========================================================================= */
+    function renderDayFilterPills() {
+      const wrap = document.getElementById('dayFilterPills');
+      wrap.innerHTML = itineraryDays
+        .map((d) => {
+          const active = activeDayFilter === d.day;
+          return `
+            <button
+              onclick="selectDayFilter('${d.day}')"
+              class="shrink-0 w-[64px] py-2.5 rounded-2xl flex flex-col items-center justify-center transition border ${
+                active
+                  ? 'bg-tealPrimary text-white border-tealPrimary shadow-wanderHover'
+                  : 'bg-white text-charcoal border-slate-100 hover:border-sageSoft shadow-wander'
+              }"
+            >
+              <span class="text-[10px] font-bold uppercase tracking-wide ${active ? 'text-white/80' : 'text-slateMuted'}">${d.dow}</span>
+              <span class="text-xl font-extrabold leading-tight my-0.5">${d.dayNum}</span>
+              <span class="text-xs leading-none" title="${d.weatherLabel}">${d.weatherIcon}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectDayFilter(dayLabel) {
+      activeDayFilter = dayLabel;
+      renderDayFilterPills();
+      renderItinerary();
+    }
+
+    function categoryVisual(cat) {
+      switch (cat) {
+        case 'Flight':
+          return { icon: '✈️', bg: 'bg-sky-50 text-sky-600' };
+        case 'Food':
+          return { icon: '🍜', bg: 'bg-amber-50 text-amber-600' };
+        case 'Cafe':
+          return { icon: '☕', bg: 'bg-orange-50 text-orange-700' };
+        case 'Hotel':
+          return { icon: '🏨', bg: 'bg-tealPrimary/10 text-tealPrimary' };
+        case 'Shopping':
+          return { icon: '🛍️', bg: 'bg-rose-50 text-rose-500' };
+        case 'Tour':
+          return { icon: '✨', bg: 'bg-sageLight text-tealPrimary' };
+        case 'Chill':
+          return { icon: '🌿', bg: 'bg-emerald-50 text-emerald-600' };
+        case 'Nightlife':
+          return { icon: '🎵', bg: 'bg-indigo-50 text-indigo-600' };
+        default:
+          return { icon: '📍', bg: 'bg-slate-100 text-charcoal' };
+      }
+    }
+
+    function renderItinerary() {
+      const header = document.getElementById('itineraryDayHeader');
+      const list = document.getElementById('itineraryList');
+      const dayIdx = Math.max(0, itineraryDays.findIndex((d) => d.day === activeDayFilter));
+      const dayObj = itineraryDays[dayIdx];
+      activeDayFilter = dayObj.day;
+
+      header.innerHTML = `
+        <div class="relative w-full h-32 md:h-36 rounded-[24px] overflow-hidden shadow-wanderHover bg-gradient-to-br from-tealPrimary to-tealDark">
+          <img
+            src="${dayObj.photo || PHOTOS.hanoi}"
+            alt="${dayObj.title}"
+            onerror="this.style.display='none'"
+            class="absolute inset-0 w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-r from-tealDark/90 via-tealPrimary/65 to-tealDark/30"></div>
+          <div class="relative z-10 h-full p-4 md:p-5 flex items-end justify-between gap-3 text-white">
+            <div class="min-w-0">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-sandWarm mb-1">
+                ${dayObj.day} · ${dayObj.date}
+              </span>
+              <h2 class="text-xl md:text-2xl font-extrabold leading-tight truncate">${dayObj.title}</h2>
+              <p class="text-xs font-medium text-white/85 mt-0.5">${dayObj.city} · ${dayObj.weatherIcon} ${dayObj.weatherLabel}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                onclick="resetItineraryToDefault()"
+                aria-label="Reset itinerary to defaults"
+                title="Reset to default plan"
+                class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white hover:text-tealPrimary flex items-center justify-center shadow-md transition active:scale-95"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+              <button
+                onclick="openActivityModal(${dayIdx}, null)"
+                aria-label="Add activity"
+                title="Add activity"
+                class="w-9 h-9 rounded-full bg-white text-tealPrimary hover:bg-sandWarm hover:text-charcoal flex items-center justify-center shadow-md transition active:scale-95 text-lg font-bold leading-none"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!dayObj.items.length) {
+        list.innerHTML = `
+          <div class="bg-white rounded-[24px] p-8 text-center shadow-wander border border-slate-100">
+            <p class="text-sm font-extrabold text-charcoal">No activities for ${dayObj.day}</p>
+            <p class="text-xs text-slateMuted mt-1">Tap the + button above to add one.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="bg-white rounded-[24px] shadow-wander border border-slate-100 p-4 space-y-1">
+          <p class="text-[10px] font-semibold text-slateMuted px-1 pb-2 flex items-center justify-between">
+            <span>Drag to reorder</span>
+            <span>Swipe left to delete</span>
+          </p>
+          <div id="itineraryRowsContainer" class="relative">
+          ${dayObj.items
+            .map((item, idx) => {
+              const vis = categoryVisual(item.category);
+              const isLast = idx === dayObj.items.length - 1;
+              const doneCount = (item.checklist || []).filter((c) => c.done).length;
+              const totalCount = (item.checklist || []).length;
+              const hasChecklist = item.showChecklist !== false && totalCount > 0;
+              const isCollapsed = !!collapsedChecklists[item.id];
+              const leftLabel = item.time ? item.time : (item.slot || 'Any');
+              const dotClass = item.completed
+                ? 'bg-emerald-500 ring-emerald-100'
+                : item.category === 'Flight'
+                ? 'bg-sky-500 ring-sky-100'
+                : 'bg-tealPrimary ring-sageLight';
+              const mapHref = item.mapQuery
+                ? (item.mapQuery.startsWith('http') ? item.mapQuery : MAPS_URL(item.mapQuery))
+                : '';
+
+              return `
+                <div class="activity-row-item flex gap-3 relative ${!isLast ? 'pb-5' : ''}" data-row-day="${dayIdx}" data-row-idx="${idx}">
+                  <!-- Left Time Column -->
+                  <div class="w-12 shrink-0 pt-1 text-right">
+                    <span class="text-[11px] font-bold ${item.completed ? 'text-slateMuted line-through' : 'text-charcoal'} leading-tight block">${leftLabel}</span>
+                    ${item.time && item.slot ? `<span class="text-[9px] font-semibold text-slateMuted uppercase block mt-0.5">${item.slot}</span>` : ''}
+                  </div>
+
+                  <!-- Vertical Timeline Rail & Dot -->
+                  <div class="relative flex flex-col items-center shrink-0">
+                    <div class="w-2.5 h-2.5 rounded-full ${dotClass} ring-4 mt-2 z-10"></div>
+                    ${!isLast ? '<div class="w-px flex-1 bg-slate-200 mt-1 -mb-5"></div>' : ''}
+                  </div>
+
+                  <!-- Activity Card (Swipe to delete + Drag anywhere to reorder/delete) -->
+                  <div class="flex-1 min-w-0 activity-card-wrap">
+                    <div class="activity-swipe-wrap">
+                      <div class="activity-swipe-bg">
+                        <button
+                          type="button"
+                          onclick="event.stopPropagation(); deleteActivityAt(${dayIdx}, ${idx})"
+                          class="trash-content"
+                        >
+                          <span class="text-base leading-none">🗑️</span>
+                          <span class="text-[10px] font-bold">Delete</span>
+                        </button>
+                      </div>
+                      <div
+                        data-day="${dayIdx}"
+                        data-idx="${idx}"
+                        onpointerdown="handleCardPointerDown(event, ${dayIdx}, ${idx})"
+                        onclick="handleActivityCardClick(event, ${dayIdx}, ${idx})"
+                        class="activity-card-draggable relative z-10 rounded-2xl border border-slate-100 bg-canvas hover:bg-white hover:border-sageSoft/70 p-3 cursor-grab active:cursor-grabbing group"
+                      >
+                        <div class="flex items-start gap-3">
+                          <div class="w-10 h-10 rounded-xl ${vis.bg} flex items-center justify-center text-base shrink-0">
+                            ${vis.icon}
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                              <h3 class="text-sm font-extrabold leading-snug ${item.completed ? 'text-slateMuted line-through' : 'text-charcoal'}">${item.title}</h3>
+                              <span class="text-slateMuted group-hover:text-tealPrimary text-sm font-bold leading-none mt-0.5">⋮⋮</span>
+                            </div>
+                            ${item.notes ? `<p class="text-xs text-slateMuted font-medium mt-1 leading-relaxed">${item.notes}</p>` : ''}
+                            ${mapHref ? `
+                              <a
+                                href="${mapHref}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onclick="event.stopPropagation()"
+                                class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-2 hover:underline"
+                              >
+                                Open in Maps →
+                              </a>
+                            ` : ''}
+                          </div>
+                        </div>
+
+                        ${hasChecklist ? `
+                          <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-slate-200/70">
+                            <div class="flex items-center justify-between mb-1.5">
+                              <span class="text-[11px] font-bold text-slateMuted">Checklist (${doneCount}/${totalCount})</span>
+                              <button
+                                type="button"
+                                onclick="toggleChecklistCollapse('${item.id}')"
+                                class="text-[11px] font-bold text-tealPrimary hover:underline"
+                              >
+                                ${isCollapsed ? 'Show ▾' : 'Hide ▴'}
+                              </button>
+                            </div>
+                            ${!isCollapsed ? `
+                              <div class="space-y-1.5">
+                                ${item.checklist.map((chk, chkIdx) => `
+                                  <label class="flex items-start gap-2 cursor-pointer select-none">
+                                    <input
+                                      type="checkbox"
+                                      ${chk.done ? 'checked' : ''}
+                                      onchange="toggleChecklistItem(${dayIdx}, ${idx}, ${chkIdx})"
+                                      class="mt-0.5 w-3.5 h-3.5 rounded accent-tealPrimary"
+                                    />
+                                    <span class="text-xs font-medium ${chk.done ? 'line-through text-slateMuted' : 'text-charcoal'}">${chk.text}</span>
+                                  </label>
+                                `).join('')}
+                              </div>
+                            ` : ''}
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteActivityAt(dayIdx, itemIdx) {
+      if (!itineraryDays[dayIdx] || !itineraryDays[dayIdx].items) return;
+      itineraryDays[dayIdx].items.splice(itemIdx, 1);
+      saveItineraryState();
+      renderItinerary();
+    }
+
+    /* Unified Pointer Events for Fluid Reorder (vertical) & Swipe-to-Delete (horizontal) */
+    let pointerState = null;
+    let isDraggingActivity = false;
+
+    function handleActivityCardClick(e, dayIdx, itemIdx) {
+      if (isDraggingActivity) return;
+      openActivityModal(dayIdx, itemIdx);
+    }
+
+    function handleCardPointerDown(e, dayIdx, itemIdx) {
+      // Ignore interactive controls inside the card
+      if (e.target.closest('a, button, input, label')) return;
+      // Only primary mouse button
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      const el = e.currentTarget;
+      const row = el.closest('.activity-row-item');
+      const cardWrap = el.closest('.activity-card-wrap');
+      const wrap = el.closest('.activity-swipe-wrap');
+      const bg = wrap?.querySelector('.activity-swipe-bg');
+      const container = document.getElementById('itineraryRowsContainer');
+      const containerRect = container ? container.getBoundingClientRect() : null;
+      const rows = Array.from(document.querySelectorAll(`.activity-row-item[data-row-day="${dayIdx}"]`));
+      const cardWraps = rows.map((r) => r.querySelector('.activity-card-wrap'));
+      const rowRects = rows.map((r) => r.getBoundingClientRect());
+      const draggedHeight = rowRects[itemIdx]?.height || el.offsetHeight;
+
+      pointerState = {
+        el,
+        row,
+        cardWrap,
+        cardWraps,
+        containerRect,
+        rows,
+        rowRects,
+        draggedHeight,
+        wrap,
+        bg,
+        dayIdx,
+        itemIdx,
+        startX: e.clientX,
+        startY: e.clientY,
+        mode: null, // 'swipe' | 'drag'
+        targetIdx: itemIdx,
+        outOfBounds: false,
+      };
+
+      el.style.transition = 'none';
+      if (cardWrap) cardWrap.style.transition = 'none';
+
+      window.addEventListener('pointermove', handleCardPointerMove, { passive: false });
+      window.addEventListener('pointerup', handleCardPointerUp);
+      window.addEventListener('pointercancel', handleCardPointerUp);
+    }
+
+    function handleCardPointerMove(e) {
+      if (!pointerState) return;
+      const { el, row, cardWrap, cardWraps, containerRect, rowRects, draggedHeight, bg, startX, startY, itemIdx } = pointerState;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (!pointerState.mode) {
+        if (Math.hypot(dx, dy) < 8) return;
+        pointerState.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'drag';
+        isDraggingActivity = true;
+
+        if (pointerState.mode === 'drag') {
+          el.classList.add('is-dragging');
+          if (row) row.classList.add('is-dragging-row');
+        }
+      }
+
+      if (pointerState.mode === 'swipe') {
+        if (dx < 0) {
+          e.preventDefault();
+          const clampedX = Math.max(-pointerState.wrap.offsetWidth, dx);
+          el.style.transform = `translateX(${clampedX}px)`;
+          if (bg) {
+            bg.classList.add('is-visible');
+            bg.classList.toggle('is-armed', clampedX <= -95);
+          }
+        }
+        return;
+      }
+
+      if (pointerState.mode === 'drag') {
+        e.preventDefault();
+        const currentRect = rowRects[itemIdx];
+        const minDy = containerRect ? containerRect.top - currentRect.top : dy;
+        const maxDy = containerRect ? containerRect.bottom - currentRect.bottom : dy;
+        const outOfBounds = dy < minDy - 24 || dy > maxDy + 24;
+        pointerState.outOfBounds = outOfBounds;
+
+        const clampedDy = Math.max(minDy, Math.min(maxDy, dy));
+        if (cardWrap) {
+          cardWrap.style.transform = `translateY(${clampedDy}px)`;
+        }
+
+        if (outOfBounds) {
+          pointerState.targetIdx = itemIdx;
+          cardWraps.forEach((cw) => { if (cw) cw.style.transform = ''; });
+          return;
+        }
+
+        const draggedCenter = (currentRect.top + currentRect.height / 2) + clampedDy;
+        let newTargetIdx = itemIdx;
+
+        rowRects.forEach((otherRect, idx) => {
+          if (idx === itemIdx) return;
+          const center = otherRect.top + otherRect.height / 2;
+          if (idx < itemIdx && draggedCenter < center) {
+            newTargetIdx = Math.min(newTargetIdx, idx);
+          } else if (idx > itemIdx && draggedCenter > center) {
+            newTargetIdx = Math.max(newTargetIdx, idx);
+          }
+        });
+
+        pointerState.targetIdx = newTargetIdx;
+
+        // Smoothly push only sibling card wraps out of the way (timeline rail stays anchored)
+        cardWraps.forEach((cw, idx) => {
+          if (!cw || idx === itemIdx) return;
+          if (newTargetIdx > itemIdx && idx > itemIdx && idx <= newTargetIdx) {
+            cw.style.transform = `translateY(${-draggedHeight}px)`;
+          } else if (newTargetIdx < itemIdx && idx < itemIdx && idx >= newTargetIdx) {
+            cw.style.transform = `translateY(${draggedHeight}px)`;
+          } else {
+            cw.style.transform = '';
+          }
+        });
+      }
+    }
+
+    function handleCardPointerUp(e) {
+      if (!pointerState) return;
+      const state = pointerState;
+      pointerState = null;
+
+      window.removeEventListener('pointermove', handleCardPointerMove);
+      window.removeEventListener('pointerup', handleCardPointerUp);
+      window.removeEventListener('pointercancel', handleCardPointerUp);
+
+      const { el, row, cardWrap, cardWraps, bg, mode, dayIdx, itemIdx, targetIdx, outOfBounds, startX } = state;
+      const dx = e.clientX - startX;
+
+      el.classList.remove('is-dragging');
+      if (row) row.classList.remove('is-dragging-row');
+      cardWraps.forEach((cw) => {
+        if (!cw) return;
+        cw.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        cw.style.transform = '';
+      });
+
+      if (mode === 'swipe') {
+        el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (dx <= -95) {
+          el.style.transform = 'translateX(-110%)';
+          setTimeout(() => deleteActivityAt(dayIdx, itemIdx), 180);
+        } else {
+          el.style.transform = 'translateX(0px)';
+          if (bg) {
+            bg.classList.remove('is-armed');
+            setTimeout(() => bg.classList.remove('is-visible'), 200);
+          }
+        }
+      } else if (mode === 'drag') {
+        if (!outOfBounds && targetIdx !== itemIdx) {
+          const items = itineraryDays[dayIdx].items;
+          const [moved] = items.splice(itemIdx, 1);
+          items.splice(targetIdx, 0, moved);
+          saveItineraryState();
+          renderItinerary();
+        } else {
+          if (cardWrap) {
+            cardWrap.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+            cardWrap.style.transform = '';
+          }
+          el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transform = '';
+        }
+      } else {
+        el.style.transform = '';
+      }
+
+      setTimeout(() => {
+        isDraggingActivity = false;
+      }, 60);
+    }
+
+    function toggleChecklistCollapse(itemId) {
+      collapsedChecklists[itemId] = !collapsedChecklists[itemId];
+      renderItinerary();
+    }
+
+    function toggleChecklistItem(dayIdx, itemIdx, chkIdx) {
+      const item = itineraryDays[dayIdx]?.items?.[itemIdx];
+      if (!item || !item.checklist || !item.checklist[chkIdx]) return;
+      item.checklist[chkIdx].done = !item.checklist[chkIdx].done;
+      saveItineraryState();
+      renderItinerary();
+    }
+
+    function openActivityModal(dayIdx, itemIdx) {
+      const modal = document.getElementById('activityModal');
+      const heading = document.getElementById('activityModalHeading');
+      const deleteBtn = document.getElementById('actDeleteBtn');
+      const isEdit = itemIdx !== null && itemIdx !== undefined;
+      editingActivityRef = { dayIdx, itemIdx: isEdit ? itemIdx : null };
+
+      if (isEdit) {
+        const item = itineraryDays[dayIdx].items[itemIdx];
+        heading.textContent = 'Edit Activity';
+        document.getElementById('actSlot').value = item.slot || 'Morning';
+        document.getElementById('actClock').value = item.time || '';
+        document.getElementById('actCategory').value = item.category || 'Sightseeing';
+        document.getElementById('actTitle').value = item.title || '';
+        document.getElementById('actNotes').value = item.notes || '';
+        document.getElementById('actChecklist').value = (item.checklist || []).map((c) => c.text).join(', ');
+        document.getElementById('actShowChecklist').checked = item.showChecklist !== false;
+        document.getElementById('actCompleted').checked = !!item.completed;
+        document.getElementById('actMapLink').value = item.mapQuery || '';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        heading.textContent = 'Add Activity';
+        document.getElementById('actSlot').value = 'Morning';
+        document.getElementById('actClock').value = '';
+        document.getElementById('actCategory').value = 'Sightseeing';
+        document.getElementById('actTitle').value = '';
+        document.getElementById('actNotes').value = '';
+        document.getElementById('actChecklist').value = '';
+        document.getElementById('actShowChecklist').checked = true;
+        document.getElementById('actCompleted').checked = false;
+        document.getElementById('actMapLink').value = '';
+        deleteBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      editingActivityRef = null;
+    }
+
+    function saveActivityForm(e) {
+      e.preventDefault();
+      if (!editingActivityRef) return;
+      const { dayIdx, itemIdx } = editingActivityRef;
+      const isEdit = itemIdx !== null && itemIdx !== undefined;
+      const existing = isEdit ? itineraryDays[dayIdx].items[itemIdx] : null;
+      const doneMap = new Map((existing?.checklist || []).map((c) => [c.text, c.done]));
+
+      const checklistRaw = document.getElementById('actChecklist').value.trim();
+      const checklist = checklistRaw
+        ? checklistRaw
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .map((text) => ({ text, done: !!doneMap.get(text) }))
+        : [];
+
+      const updated = {
+        id: existing?.id || `custom-${Date.now()}`,
+        slot: document.getElementById('actSlot').value,
+        time: document.getElementById('actClock').value.trim(),
+        category: document.getElementById('actCategory').value,
+        title: document.getElementById('actTitle').value.trim(),
+        notes: document.getElementById('actNotes').value.trim(),
+        checklist,
+        showChecklist: document.getElementById('actShowChecklist').checked,
+        completed: document.getElementById('actCompleted').checked,
+        mapQuery: document.getElementById('actMapLink').value.trim(),
+      };
+
+      if (isEdit) {
+        itineraryDays[dayIdx].items[itemIdx] = updated;
+      } else {
+        itineraryDays[dayIdx].items.push(updated);
+      }
+
+      sortDayItems(itineraryDays[dayIdx]);
+      saveItineraryState();
+      closeActivityModal();
+      renderItinerary();
+    }
+
+    function deleteCurrentActivity() {
+      if (!editingActivityRef || editingActivityRef.itemIdx === null) return;
+      const { dayIdx, itemIdx } = editingActivityRef;
+      closeActivityModal();
+      deleteActivityAt(dayIdx, itemIdx);
+    }
+
+    /* =========================================================================
+     * INITIALIZATION & NAVIGATION
+     * ========================================================================= */
     const EXPLORE_CATEGORIES = [
       'All',
       'Hanoi Shops',
@@ -1644,18 +2745,15 @@
       'Da Nang & Hoi An',
     ];
 
-    /* =========================================================================
-     * INITIALIZATION
-     * ========================================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       updateCountdown();
+      updateDiagUI();
       renderDayFilterPills();
       renderItinerary();
       renderExploreFilterPills();
       renderExploreGrid();
       updateSavedUI();
 
-      // Home search bar jumps smoothly to Explore with live filter
       const homeInput = document.getElementById('homeSearchInput');
       homeInput.addEventListener('input', (e) => {
         const val = e.target.value;
@@ -1675,7 +2773,6 @@
         }
       });
 
-      // Explore live search
       const expInput = document.getElementById('exploreSearchInput');
       expInput.addEventListener('input', (e) => {
         searchQuery = e.target.value.trim().toLowerCase();
@@ -1696,7 +2793,7 @@
 
     function toggleClearBtn() {
       const btn = document.getElementById('clearExploreSearch');
-      btn.classList.toggle('hidden', searchQuery.length === 0);
+      if (btn) btn.classList.toggle('hidden', searchQuery.length === 0);
     }
 
     function clearSearch() {
@@ -1707,14 +2804,11 @@
       renderExploreGrid();
     }
 
-    /* =========================================================================
-     * NAVIGATION
-     * ========================================================================= */
     function switchTab(tabName) {
       activeTab = tabName;
       ['home', 'itinerary', 'explore', 'accoms'].forEach((t) => {
         const panel = document.getElementById(`tab-${t}`);
-        panel.classList.toggle('hidden', t !== tabName);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
       });
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -1740,117 +2834,11 @@
     }
 
     /* =========================================================================
-     * TAB 2: ITINERARY RENDERING
-     * ========================================================================= */
-    function renderDayFilterPills() {
-      const wrap = document.getElementById('dayFilterPills');
-      const labels = ['All', ...ITINERARY_DAYS.map((d) => d.day)];
-      wrap.innerHTML = labels
-        .map((label) => {
-          const active = activeDayFilter === label;
-          return `
-            <button
-              onclick="selectDayFilter('${label}')"
-              class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
-                active
-                  ? 'bg-tealPrimary text-white shadow-wander'
-                  : 'bg-white text-slateMuted border border-slate-100 hover:border-sageSoft'
-              }"
-            >
-              ${label}
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    function selectDayFilter(dayLabel) {
-      activeDayFilter = dayLabel;
-      renderDayFilterPills();
-      renderItinerary();
-    }
-
-    function categoryBadgeStyle(cat) {
-      switch (cat) {
-        case 'Flight':
-          return 'bg-tealPrimary/10 text-tealPrimary';
-        case 'Food':
-        case 'Cafe':
-          return 'bg-sandLight text-charcoal';
-        case 'Tour':
-          return 'bg-sageLight text-tealPrimary';
-        default:
-          return 'bg-slate-100 text-slateMuted';
-      }
-    }
-
-    function renderItinerary() {
-      const list = document.getElementById('itineraryList');
-      const filtered =
-        activeDayFilter === 'All'
-          ? ITINERARY_DAYS
-          : ITINERARY_DAYS.filter((d) => d.day === activeDayFilter);
-
-      list.innerHTML = filtered
-        .map(
-          (dayObj) => `
-        <article class="bg-white rounded-[24px] overflow-hidden shadow-wander border border-slate-100">
-          <!-- Day Header Banner -->
-          <div class="h-28 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-tealDark">
-            <img
-              src="${dayObj.photo}"
-              alt="${dayObj.title}"
-              onerror="this.style.display='none'"
-              class="w-full h-full object-cover"
-            />
-            <div class="absolute inset-0 bg-gradient-to-r from-tealDark/90 via-tealPrimary/60 to-transparent"></div>
-            <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sandWarm">${dayObj.day} · ${dayObj.date}</span>
-              <h2 class="text-xl font-extrabold leading-tight">${dayObj.title}</h2>
-            </div>
-          </div>
-
-          <!-- Timeline Rows -->
-          <div class="p-4 space-y-4">
-            ${dayObj.items
-              .map(
-                (item, idx) => `
-              <div class="flex gap-3 relative ${idx < dayObj.items.length - 1 ? 'pb-4 border-b border-slate-100' : ''}">
-                <div class="shrink-0 w-2.5 h-2.5 rounded-full bg-tealPrimary ring-4 ring-sageLight mt-1.5"></div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-[11px] font-bold text-sageSoft uppercase tracking-wide">${item.time}</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${categoryBadgeStyle(item.category)}">
-                      ${item.category}
-                    </span>
-                  </div>
-                  <h3 class="text-sm font-extrabold text-charcoal mt-1 leading-snug">${item.title}</h3>
-                  <p class="text-xs text-slateMuted font-medium mt-1 leading-relaxed">${item.notes}</p>
-                  <a
-                    href="${MAPS_URL(item.mapQuery)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-2 hover:underline"
-                  >
-                    Open in Maps →
-                  </a>
-                </div>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        </article>
-      `
-        )
-        .join('');
-    }
-
-    /* =========================================================================
      * TAB 3: EXPLORE RENDERING
      * ========================================================================= */
     function renderExploreFilterPills() {
       const wrap = document.getElementById('exploreFilterPills');
+      if (!wrap) return;
       const pills = [...EXPLORE_CATEGORIES];
       if (activeExploreCategory === 'Saved' && !pills.includes('Saved')) {
         pills.unshift('Saved');
@@ -1901,6 +2889,7 @@
     function renderExploreGrid() {
       const grid = document.getElementById('exploreGrid');
       const countEl = document.getElementById('exploreResultCount');
+      if (!grid || !countEl) return;
       const items = getFilteredSpots();
 
       countEl.textContent = `Showing ${items.length} ${items.length === 1 ? 'place' : 'places'}${
@@ -2002,13 +2991,17 @@
 
     function updateSavedUI() {
       const count = favorites.length;
-      document.getElementById('exploreSavedCount').textContent = count;
+      const countEl = document.getElementById('exploreSavedCount');
       const heart = document.getElementById('exploreSavedHeart');
-      heart.textContent = count > 0 ? '♥' : '♡';
-      heart.className = count > 0 ? 'text-rose-500' : 'text-slateMuted';
+      if (countEl) countEl.textContent = count;
+      if (heart) {
+        heart.textContent = count > 0 ? '♥' : '♡';
+        heart.className = count > 0 ? 'text-rose-500' : 'text-slateMuted';
+      }
 
       const homeSection = document.getElementById('homeSavedSection');
       const homeList = document.getElementById('homeSavedList');
+      if (!homeSection || !homeList) return;
 
       if (count === 0) {
         homeSection.classList.add('hidden');
@@ -2082,7 +3075,10 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        closeActivityModal();
+      }
     });
   </script>
 </body>
