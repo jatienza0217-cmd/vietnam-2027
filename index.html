@@ -1528,7 +1528,7 @@
     /* =========================================================================
      * GOOGLE PLACES: live photo, rating and hours. Only place IDs are saved.
      * ========================================================================= */
-    const KEY = 'PASTE_KEY_HERE';
+    const KEY = 'AIzaSyB7XZlvfHSKPMnt7EAS6ee3NjHFqcpVT60';
     const PLACES = 'https://places.googleapis.com/v1';
     const placeCache = new Map();
 
@@ -1555,7 +1555,7 @@
     }
 
     function getPlace(spot) {
-      if (KEY === 'PASTE_KEY_HERE') return Promise.resolve(null);
+      if (KEY === 'AIzaSyB7XZlvfHSKPMnt7EAS6ee3NjHFqcpVT60') return Promise.resolve(null);
       if (!placeCache.has(spot.id)) {
         placeCache.set(spot.id, loadPlace(spot).catch((err) => {
           console.warn(spot.name, err);
