@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wander — Vietnam 2027</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            tealPrimary: '#1B5354',
+            tealDark: '#133E3F',
+            sageSoft: '#89AEA5',
+            sageLight: '#E8F0EE',
+            sandWarm: '#E2C3A5',
+            sandLight: '#F7EFE6',
+            charcoal: '#262E32',
+            slateMuted: '#6E7B80',
+            canvas: '#F6F8F7',
+          },
+          boxShadow: {
+            wander: '0 4px 20px rgba(27, 83, 84, 0.06)',
+            wanderHover: '0 10px 28px rgba(27, 83, 84, 0.12)',
+            nav: '0 -4px 24px rgba(27, 83, 84, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #EEF2F1;
+      color: #262E32;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide scrollbars cleanly for horizontal pill carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth tab view fade */
+    .view-panel {
+      animation: fadeSlideUp 0.25s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Modal sheet animation */
+    .modal-backdrop {
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-sheet {
+      animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#EAEEED]">
+
+  <!-- Main Responsive App Shell (Mobile-first showcase up to 768px/960px gracefully) -->
+  <div id="app" class="w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] min-h-screen bg-canvas relative flex flex-col shadow-2xl">
+
+    <!-- Main Scrollable Viewport -->
+    <main id="mainContent" class="flex-1 overflow-y-auto pb-28 px-4 md:px-7 pt-5">
+
+      <!-- ===================================== -->
+      <!-- TAB 1: HOME                           -->
+      <!-- ===================================== -->
+      <section id="tab-home" class="view-panel space-y-6">
+
+        <!-- Greeting Header -->
+        <header class="flex items-center justify-between pt-1">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sageSoft flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-tealPrimary"></span>
+              Wander — Travel Smarter
+            </p>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-charcoal tracking-tight mt-0.5">
+              Hello, Traveler
+            </h1>
+            <p class="text-sm text-slateMuted font-medium">
+              Vietnam 2027 · Jan 23 – Feb 1
+            </p>
+          </div>
+          <button
+            onclick="switchTab('accoms')"
+            aria-label="Open Trip Summary"
+            class="w-11 h-11 rounded-full bg-tealPrimary text-white flex items-center justify-center font-bold text-sm shadow-wander ring-2 ring-sageSoft/40 hover:bg-tealDark transition active:scale-95"
+          >
+            VN
+          </button>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="w-5 h-5 text-slateMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="homeSearchInput"
+            type="text"
+            placeholder="Search places, food, shops..."
+            class="w-full bg-white text-charcoal placeholder:text-slateMuted/80 text-sm font-medium pl-11 pr-4 py-3.5 rounded-2xl shadow-wander border border-slate-100 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 transition"
+          />
+        </div>
+
+        <!-- Hero Feature Card -->
+        <div
+          class="relative rounded-[24px] overflow-hidden shadow-wanderHover min-h-[210px] md:min-h-[250px] flex flex-col justify-between p-5 md:p-7 cursor-pointer group"
+          onclick="switchTab('itinerary')"
+        >
+          <img
+            src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"
+            alt="Ha Long Bay Vietnam"
+            onerror="this.style.display='none'"
+            class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-tealDark/95 via-tealPrimary/55 to-tealDark/25"></div>
+
+          <!-- Top Pill -->
+          <div class="relative z-10 flex items-center justify-between">
+            <span id="heroCountdownPill" class="px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold border border-white/25 tracking-wide">
+              25 Days Left
+            </span>
+            <span class="px-3 py-1 rounded-full bg-sandWarm text-charcoal text-xs font-bold">
+              10 Days · 4 Stops
+            </span>
+          </div>
+
+          <!-- Bottom Title + Action -->
+          <div class="relative z-10 flex items-end justify-between gap-4 mt-8">
+            <div>
+              <p class="text-white/80 text-xs font-semibold uppercase tracking-wider">Upcoming Trip</p>
+              <h2 class="text-white text-2xl md:text-3xl font-extrabold leading-tight mt-0.5">
+                Vietnam 2027
+              </h2>
+              <p class="text-white/85 text-xs md:text-sm font-medium mt-1">
+                Da Nang · Hoi An · Hanoi · Ha Long Bay
+              </p>
+            </div>
+            <button
+              onclick="event.stopPropagation(); switchTab('itinerary');"
+              class="shrink-0 w-11 h-11 rounded-full bg-white text-tealPrimary flex items-center justify-center shadow-lg hover:bg-sandWarm hover:text-charcoal transition active:scale-95"
+              aria-label="Open Itinerary"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Trip Summary Stat Tiles -->
+        <div class="grid grid-cols-3 gap-3">
+          <div onclick="switchTab('accoms')" class="bg-white rounded-2xl p-3.5 shadow-wander border border-slate-100/80 cursor-pointer hover:shadow-wanderHover transition text-center">
+            <div class="w-9 h-9 mx-auto rounded-xl bg-sageLight text-tealPrimary flex items-center justify-center mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064" />
+              </svg>
+            </div>
+            <p class="text-[11px] font-semibold text-slateMuted uppercase tracking-wide">Flight</p>
+            <p class="text-xs md:text-sm font-extrabold text-charcoal mt-0.5 truncate">AirAsia Z2 824</p>
+          </div>
+
+          <div onclick="switchTab('accoms')" class="bg-white rounded-2xl p-3.5 shadow-wander border border-slate-100/80 cursor-pointer hover:shadow-wanderHover transition text-center">
+            <div class="w-9 h-9 mx-auto rounded-xl bg-sandLight text-charcoal flex items-center justify-center mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
+              </svg>
+            </div>
+            <p class="text-[11px] font-semibold text-slateMuted uppercase tracking-wide">Stay</p>
+            <p class="text-xs md:text-sm font-extrabold text-charcoal mt-0.5 truncate">Da Nang & Hanoi</p>
+          </div>
+
+          <div onclick="switchTab('explore')" class="bg-white rounded-2xl p-3.5 shadow-wander border border-slate-100/80 cursor-pointer hover:shadow-wanderHover transition text-center">
+            <div class="w-9 h-9 mx-auto rounded-xl bg-tealPrimary/10 text-tealPrimary flex items-center justify-center mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </div>
+            <p class="text-[11px] font-semibold text-slateMuted uppercase tracking-wide">Saved Spots</p>
+            <p class="text-xs md:text-sm font-extrabold text-charcoal mt-0.5">55 Places</p>
+          </div>
+        </div>
+
+        <!-- Destinations Snapshot Carousel -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base md:text-lg font-extrabold text-charcoal">Destinations</h3>
+            <button onclick="switchTab('explore')" class="text-xs font-bold text-tealPrimary hover:underline">
+              Explore all
+            </button>
+          </div>
+          <div class="flex gap-3.5 overflow-x-auto no-scrollbar pb-2">
+
+            <!-- Da Nang -->
+            <div
+              onclick="jumpToExploreCategory('Da Nang & Hoi An', 'Da Nang')"
+              class="shrink-0 w-[160px] md:w-[190px] bg-white rounded-[20px] overflow-hidden shadow-wander border border-slate-100 cursor-pointer hover:shadow-wanderHover transition group"
+            >
+              <div class="h-28 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-sageSoft">
+                <img
+                  src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=600&q=80"
+                  alt="Da Nang"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 text-tealPrimary text-[10px] font-bold">
+                  Jan 23–27
+                </span>
+              </div>
+              <div class="p-3">
+                <p class="font-extrabold text-sm text-charcoal">Da Nang</p>
+                <p class="text-[11px] text-slateMuted font-medium mt-0.5">Warm coastal · Beaches</p>
+              </div>
+            </div>
+
+            <!-- Hoi An -->
+            <div
+              onclick="jumpToExploreCategory('Da Nang & Hoi An', 'Hoi An')"
+              class="shrink-0 w-[160px] md:w-[190px] bg-white rounded-[20px] overflow-hidden shadow-wander border border-slate-100 cursor-pointer hover:shadow-wanderHover transition group"
+            >
+              <div class="h-28 relative overflow-hidden bg-gradient-to-br from-sandWarm to-tealPrimary">
+                <img
+                  src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80"
+                  alt="Hoi An"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 text-tealPrimary text-[10px] font-bold">
+                  Jan 25
+                </span>
+              </div>
+              <div class="p-3">
+                <p class="font-extrabold text-sm text-charcoal">Hoi An</p>
+                <p class="text-[11px] text-slateMuted font-medium mt-0.5">Lanterns · Old Town</p>
+              </div>
+            </div>
+
+            <!-- Hanoi -->
+            <div
+              onclick="jumpToExploreCategory('Hanoi Restaurants', '')"
+              class="shrink-0 w-[160px] md:w-[190px] bg-white rounded-[20px] overflow-hidden shadow-wander border border-slate-100 cursor-pointer hover:shadow-wanderHover transition group"
+            >
+              <div class="h-28 relative overflow-hidden bg-gradient-to-br from-tealDark to-sageSoft">
+                <img
+                  src="https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=600&q=80"
+                  alt="Hanoi"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 text-tealPrimary text-[10px] font-bold">
+                  Jan 27–Feb 1
+                </span>
+              </div>
+              <div class="p-3">
+                <p class="font-extrabold text-sm text-charcoal">Hanoi</p>
+                <p class="text-[11px] text-slateMuted font-medium mt-0.5">14°C–19°C · Cool & misty</p>
+              </div>
+            </div>
+
+            <!-- Ha Long Bay -->
+            <div
+              onclick="switchTab('itinerary'); selectDayFilter('Day 8');"
+              class="shrink-0 w-[160px] md:w-[190px] bg-white rounded-[20px] overflow-hidden shadow-wander border border-slate-100 cursor-pointer hover:shadow-wanderHover transition group"
+            >
+              <div class="h-28 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-tealDark">
+                <img
+                  src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=600&q=80"
+                  alt="Ha Long Bay"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 text-tealPrimary text-[10px] font-bold">
+                  Jan 30
+                </span>
+              </div>
+              <div class="p-3">
+                <p class="font-extrabold text-sm text-charcoal">Ha Long Bay</p>
+                <p class="text-[11px] text-slateMuted font-medium mt-0.5">Karsts · Day Cruise</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Bookmarked Quick Preview -->
+        <div id="homeSavedSection" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-extrabold text-charcoal flex items-center gap-1.5">
+              <span class="text-rose-500">♥</span> Your Saved Spots
+            </h3>
+            <button onclick="switchTab('explore'); setExploreFilter('Saved');" class="text-xs font-bold text-tealPrimary hover:underline">
+              View all
+            </button>
+          </div>
+          <div id="homeSavedList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 2: ITINERARY                      -->
+      <!-- ===================================== -->
+      <section id="tab-itinerary" class="view-panel hidden space-y-5">
+
+        <header class="pt-1 flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-extrabold text-charcoal tracking-tight">Itinerary</h1>
+            <p class="text-sm text-slateMuted font-medium">Jan 23 – Jan 30 · 8 planned days</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-full bg-sageLight text-tealPrimary text-xs font-bold">
+            Vietnam 2027
+          </span>
+        </header>
+
+        <!-- Horizontal Day Selector Pills -->
+        <div id="dayFilterPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Day Cards Container -->
+        <div id="itineraryList" class="space-y-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 3: EXPLORE                        -->
+      <!-- ===================================== -->
+      <section id="tab-explore" class="view-panel hidden space-y-4">
+
+        <header class="pt-1 flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-extrabold text-charcoal tracking-tight">Explore</h1>
+            <p class="text-sm text-slateMuted font-medium">55 curated shops, eats & cafés</p>
+          </div>
+          <button
+            id="exploreSavedToggle"
+            onclick="setExploreFilter(activeExploreCategory === 'Saved' ? 'All' : 'Saved')"
+            class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-charcoal shadow-wander flex items-center gap-1.5 transition hover:border-tealPrimary"
+          >
+            <span id="exploreSavedHeart" class="text-slateMuted">♡</span>
+            <span id="exploreSavedCount">0</span>
+          </button>
+        </header>
+
+        <!-- Live Search Bar -->
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="w-4 h-4 text-slateMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="exploreSearchInput"
+            type="text"
+            placeholder="Search by place, street, dish, or item..."
+            class="w-full bg-white text-charcoal placeholder:text-slateMuted/80 text-sm font-medium pl-10 pr-10 py-3 rounded-2xl shadow-wander border border-slate-100 focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 transition"
+          />
+          <button
+            id="clearExploreSearch"
+            onclick="clearSearch()"
+            class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slateMuted hover:text-charcoal"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="exploreFilterPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Results Counter -->
+        <p id="exploreResultCount" class="text-xs font-semibold text-slateMuted px-0.5"></p>
+
+        <!-- Photo Cards Grid -->
+        <div id="exploreGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+      </section>
+
+      <!-- ===================================== -->
+      <!-- TAB 4: ACCOMS & TRIP SUMMARY          -->
+      <!-- ===================================== -->
+      <section id="tab-accoms" class="view-panel hidden space-y-5">
+
+        <header class="pt-1">
+          <h1 class="text-2xl font-extrabold text-charcoal tracking-tight">My Trips & Stays</h1>
+          <p class="text-sm text-slateMuted font-medium">Flight, accommodations & packing notes</p>
+        </header>
+
+        <!-- Upcoming Trip Featured Card -->
+        <div class="bg-white rounded-[24px] overflow-hidden shadow-wander border border-slate-100">
+          <div class="h-36 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-tealDark">
+            <img
+              src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1000&q=80"
+              alt="Vietnam Trip"
+              onerror="this.style.display='none'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-tealDark/85 via-transparent to-transparent"></div>
+            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-sandWarm text-charcoal text-[11px] font-bold">
+              Upcoming
+            </span>
+            <div class="absolute bottom-3.5 left-4 right-4 flex items-end justify-between text-white">
+              <div>
+                <h2 class="text-xl font-extrabold leading-tight">Vietnam 2027</h2>
+                <p class="text-xs text-white/90 font-medium">Jan 23 – Feb 1, 2027</p>
+              </div>
+              <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex flex-col items-center justify-center leading-none">
+                <span id="accomsDaysLeft" class="text-base font-extrabold">25</span>
+                <span class="text-[8px] font-semibold uppercase tracking-wide">Days</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 divide-x divide-slate-100 py-3.5 text-center">
+            <div>
+              <p class="text-[11px] font-semibold text-slateMuted">Flight</p>
+              <p class="text-xs font-extrabold text-tealPrimary mt-0.5">Booked</p>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slateMuted">Stays</p>
+              <p class="text-xs font-extrabold text-tealPrimary mt-0.5">2 Cities</p>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slateMuted">Spots</p>
+              <p class="text-xs font-extrabold text-tealPrimary mt-0.5">55 Pinned</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flight Info Card -->
+        <div class="bg-white rounded-[20px] p-5 shadow-wander border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-tealPrimary text-white flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-charcoal">Outbound Flight</h3>
+                <p class="text-xs text-slateMuted font-medium">Sat, Jan 23, 2027</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-sageLight text-tealPrimary text-[11px] font-bold">
+              AirAsia Z2 824
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between bg-canvas rounded-2xl p-3.5">
+            <div>
+              <p class="text-lg font-extrabold text-charcoal leading-none">MNL</p>
+              <p class="text-[11px] text-slateMuted font-medium mt-1">Terminal 1 · ETD 13:50</p>
+            </div>
+            <div class="flex-1 px-4 flex items-center">
+              <div class="h-px flex-1 bg-sageSoft border-t border-dashed border-sageSoft"></div>
+              <span class="px-2 text-tealPrimary text-xs">✈</span>
+              <div class="h-px flex-1 bg-sageSoft border-t border-dashed border-sageSoft"></div>
+            </div>
+            <div class="text-right">
+              <p class="text-lg font-extrabold text-charcoal leading-none">DAD</p>
+              <p class="text-[11px] text-slateMuted font-medium mt-1">Da Nang · ETA 15:20</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accommodations -->
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-charcoal">Accommodations</h3>
+
+          <!-- Da Nang Stay -->
+          <div class="bg-white rounded-[20px] p-4 shadow-wander border border-slate-100 flex gap-3.5 items-center">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-tealPrimary to-sageSoft">
+              <img
+                src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=400&q=80"
+                alt="Da Nang Beachfront Hotel"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sandLight text-charcoal">
+                  Jan 23 – 27
+                </span>
+              </div>
+              <h4 class="text-sm font-extrabold text-charcoal mt-1 truncate">Beachfront Hotel</h4>
+              <p class="text-xs text-slateMuted font-medium">Near My Khe Beach, Da Nang</p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=My+Khe+Beach+Da+Nang+Vietnam"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-1.5 hover:underline"
+              >
+                Open in Maps →
+              </a>
+            </div>
+          </div>
+
+          <!-- Hanoi Stay -->
+          <div class="bg-white rounded-[20px] p-4 shadow-wander border border-slate-100 flex gap-3.5 items-center">
+            <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-gradient-to-br from-tealDark to-sageSoft">
+              <img
+                src="https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=400&q=80"
+                alt="Hanoi Old Quarter"
+                onerror="this.style.display='none'"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sageLight text-tealPrimary">
+                  Jan 27 – Feb 1
+                </span>
+              </div>
+              <h4 class="text-sm font-extrabold text-charcoal mt-1 truncate">Old Quarter Base</h4>
+              <p class="text-xs text-slateMuted font-medium leading-snug">Near Alisa Hotel & Spa · 7 P. Hàng Vôi, Hoàn Kiếm</p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Alisa+Hotel+%26+Spa+7+Hang+Voi+Hanoi"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-1.5 hover:underline"
+              >
+                Open in Maps →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather & Packing Card -->
+        <div class="bg-gradient-to-br from-tealPrimary to-tealDark rounded-[20px] p-5 text-white shadow-wander space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold tracking-wide">Weather & Packing Prep</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15">Late Jan</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="bg-white/10 rounded-xl p-3">
+              <p class="text-white/75 font-medium">Hanoi (Jan 27–Feb 1)</p>
+              <p class="text-base font-extrabold mt-0.5">14°C – 19°C</p>
+              <p class="text-white/80 mt-0.5">Cool, misty, high humidity</p>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3">
+              <p class="text-white/75 font-medium">Da Nang / Hoi An</p>
+              <p class="text-base font-extrabold mt-0.5">Warm Coastal</p>
+              <p class="text-white/80 mt-0.5">Light breeze, comfy shoes</p>
+            </div>
+          </div>
+          <ul class="text-xs text-white/90 space-y-1.5 pt-1">
+            <li>• Pack layers, a light windproof jacket, and compact umbrella for Hanoi & Ba Na Hills.</li>
+            <li>• Keep small VND cash handy for street food & Old Quarter shops.</li>
+            <li>• Book Pizza 4P's Hanoi Centre ~30 days ahead.</li>
+          </ul>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (ONLY 4 TABS) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] bg-white/95 backdrop-blur-md border-t border-slate-100 shadow-nav px-3 py-2 z-40">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-tealPrimary">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+          <span class="text-[11px] font-bold mt-1">Home</span>
+        </button>
+
+        <button data-tab="itinerary" onclick="switchTab('itinerary')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-1">Itinerary</span>
+        </button>
+
+        <button data-tab="explore" onclick="switchTab('explore')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm3.5-12.5l-2 5-5 2 2-5 5-2z" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-1">Explore</span>
+        </button>
+
+        <button data-tab="accoms" onclick="switchTab('accoms')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5" />
+          </svg>
+          <span class="text-[11px] font-semibold mt-1">Accoms</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Place Detail Modal (Bottom Sheet) -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center">
+      <div class="modal-backdrop absolute inset-0 bg-tealDark/50 backdrop-blur-xs" onclick="closeModal()"></div>
+      <div class="modal-sheet relative z-10 w-full max-w-[480px] md:max-w-[540px] bg-white rounded-t-[28px] md:rounded-[28px] overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
+        <div class="relative h-56 shrink-0 bg-gradient-to-br from-tealPrimary to-sageSoft">
+          <img id="modalImage" src="" alt="" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20"></div>
+          <button
+            onclick="closeModal()"
+            aria-label="Close detail"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-charcoal flex items-center justify-center font-bold shadow-md hover:bg-white transition"
+          >
+            ✕
+          </button>
+          <button
+            id="modalFavBtn"
+            onclick="toggleModalFavorite()"
+            aria-label="Save spot"
+            class="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/90 text-charcoal flex items-center justify-center text-lg shadow-md hover:bg-white transition"
+          >
+            ♡
+          </button>
+          <span id="modalCategoryPill" class="absolute bottom-3.5 left-4 px-3 py-1 rounded-full bg-white/95 text-tealPrimary text-xs font-bold shadow-sm"></span>
+        </div>
+
+        <div class="p-5 overflow-y-auto space-y-4">
+          <div>
+            <h2 id="modalTitle" class="text-xl font-extrabold text-charcoal leading-tight"></h2>
+            <p id="modalSubtitle" class="text-xs font-semibold text-sageSoft mt-1 uppercase tracking-wide"></p>
+          </div>
+
+          <div id="modalAddressWrap" class="flex items-start gap-2.5 bg-canvas rounded-2xl p-3.5 text-xs text-charcoal font-medium">
+            <span class="text-tealPrimary mt-0.5">📍</span>
+            <span id="modalAddress"></span>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slateMuted">What to Try / Buy</p>
+            <p id="modalNotes" class="text-sm text-charcoal leading-relaxed font-medium"></p>
+          </div>
+
+          <a
+            id="modalMapsLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-tealPrimary text-white text-sm font-bold shadow-wander hover:bg-tealDark transition active:scale-[0.98]"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Open in Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+     * PHOTO POOLS (Reliable Unsplash URLs mapped by theme with gradient fallback)
+     * ========================================================================= */
+    const PHOTOS = {
+      halong: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=800&q=80',
+      danang: 'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80',
+      hoian: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+      hanoi: 'https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=800&q=80',
+      pho: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80',
+      banhmi: 'https://images.unsplash.com/photo-1600454309261-3dc9b7597637?auto=format&fit=crop&w=800&q=80',
+      streetfood: 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?auto=format&fit=crop&w=800&q=80',
+      pizza: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
+      coffee: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80',
+      cafeAesthetic: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
+      dessert: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80',
+      jazz: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=800&q=80',
+      shopping: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80',
+      outdoorGear: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80',
+      artShop: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+      catCafe: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80',
+    };
+
+    const MAPS_URL = (query) =>
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+    /* =========================================================================
+     * TAB 2 DATA: ITINERARY (Strictly from Vietnam 2027 Spreadsheet)
+     * ========================================================================= */
+    const ITINERARY_DAYS = [
+      {
+        day: 'Day 1',
+        date: 'Sat, Jan 23',
+        title: 'Da Nang Arrival',
+        photo: PHOTOS.danang,
+        items: [
+          {
+            time: 'Lunch',
+            title: 'Meet @ Ninoy Aquino International Airport Terminal 1',
+            category: 'Flight',
+            notes: 'Meetup for outbound flight to Da Nang.',
+            mapQuery: 'Ninoy Aquino International Airport Terminal 1',
+          },
+          {
+            time: 'Afternoon',
+            title: 'Flight to Da Nang (AirAsia Z2 824)',
+            category: 'Flight',
+            notes: 'ETD 13:50 → ETA 15:20 · Check-in Beachfront Hotel · Early Dinner @ LUK LAK, Nhà hàng Madame Lân, or Nhà hàng Nhà Gỗ Việt Đà Nẵng.',
+            mapQuery: 'Da Nang International Airport',
+          },
+          {
+            time: 'Dinner / Night',
+            title: 'Han River Walk & Dragon Bridge',
+            category: 'Sightseeing',
+            notes: 'Fire & water show Sat/Sun at 9:00 PM; east bank Tran Hung Dao for close view, Bach Dang riverfront for dry full view. Pair with Chợ Đêm Sơn Trà Night Market.',
+            mapQuery: 'Dragon Bridge Da Nang Vietnam',
+          },
+        ],
+      },
+      {
+        day: 'Day 2',
+        date: 'Sun, Jan 24',
+        title: 'Ba Na Hills',
+        photo: PHOTOS.danang,
+        items: [
+          {
+            time: 'Morning – Afternoon',
+            title: 'Ba Na Hills SunWorld',
+            category: 'Tour',
+            notes: 'RT bus/private transfer + tix on Klook · Hoi An Cable Car, Golden Bridge & Flower Gardens, Funiculars, French Village, Fantasy Park & Alpine Coaster, Debay Wine Cellar.',
+            mapQuery: 'Sun World Ba Na Hills Da Nang Vietnam',
+          },
+          {
+            time: 'Dinner',
+            title: 'Bánh Xèo 76 or Hải sản Quang Trường',
+            category: 'Food',
+            notes: 'Local banh xeo dinner stop after returning to Da Nang.',
+            mapQuery: 'Bánh Xèo 76 Da Nang Vietnam',
+          },
+        ],
+      },
+      {
+        day: 'Day 3',
+        date: 'Mon, Jan 25',
+        title: 'Da Nang → Hoi An',
+        photo: PHOTOS.hoian,
+        items: [
+          {
+            time: 'Morning',
+            title: 'My Khe Beach · Breakfast · Marble Mountains',
+            category: 'Sightseeing',
+            notes: 'Sunrise @ My Khe Beach · Bfast @ Grandma Vượng’s Artisan Banh Mi & Charcuterie · Coffee: Cà Phê Muối Huế - Bản (Hue Salt Coffee) · The Marble Mountains.',
+            mapQuery: 'The Marble Mountains Da Nang Vietnam',
+          },
+          {
+            time: 'Lunch',
+            title: 'Quán cơm Sơn Phạm · White Rose Restaurant',
+            category: 'Food',
+            notes: 'Grilled pork broken rice & crispy pork belly at Sơn Phạm; white rose dumplings & Hoi An pizza / fried wonton at White Rose Restaurant.',
+            mapQuery: 'White Rose Restaurant Hoi An Vietnam',
+          },
+          {
+            time: 'Afternoon',
+            title: 'Madam Khanh · Hoi An Old Town',
+            category: 'Explore',
+            notes: 'Madam Khanh - The Banh Mi Queen · Hoi An Old Town - Hoàng Diệu Street promenade.',
+            mapQuery: 'Madam Khanh The Banh Mi Queen Hoi An',
+          },
+          {
+            time: 'Dinner',
+            title: 'Quán Cao lầu Bá Lễ · Boat ride (?)',
+            category: 'Food',
+            notes: 'Cao Lau dry noodles w/ char siu pork · Optional evening boat ride.',
+            mapQuery: 'Quán Cao lầu Bá Lễ Hoi An Vietnam',
+          },
+        ],
+      },
+      {
+        day: 'Day 4',
+        date: 'Tue, Jan 26',
+        title: 'Da Nang Chill',
+        photo: PHOTOS.cafeAesthetic,
+        items: [
+          {
+            time: 'Morning',
+            title: 'My Khe Beach · Lighthouse · Oslow Coffee',
+            category: 'Chill',
+            notes: 'Relaxed coastal morning. Alternate: Linh Ung Pagoda.',
+            mapQuery: 'Oslow Coffee Da Nang Vietnam',
+          },
+          {
+            time: 'Lunch',
+            title: 'NU ĐỒ',
+            category: 'Food',
+            notes: 'Specialty noodle kitchen in Da Nang.',
+            mapQuery: 'NU ĐỒ Kitchen Da Nang Vietnam',
+          },
+          {
+            time: 'Afternoon',
+            title: 'Eggyolk Coffee · Đốm Café',
+            category: 'Cafe',
+            notes: 'Eggyolk Coffee - Đà Nẵng · Đốm Café (famous fat orange cat).',
+            mapQuery: 'Eggyolk Coffee Da Nang Vietnam',
+          },
+          {
+            time: 'Dinner',
+            title: 'LUK LAK / Madame Lân / Nhà Gỗ Việt',
+            category: 'Food',
+            notes: 'Final Da Nang dinner pick.',
+            mapQuery: 'Nhà hàng Madame Lân Da Nang Vietnam',
+          },
+        ],
+      },
+      {
+        day: 'Day 5',
+        date: 'Wed, Jan 27',
+        title: 'Hanoi Arrival',
+        photo: PHOTOS.hanoi,
+        items: [
+          {
+            time: 'Morning / Lunch',
+            title: 'Flight to Hanoi',
+            category: 'Flight',
+            notes: 'Midday flight from Da Nang (DAD) to Hanoi (HAN).',
+            mapQuery: 'Noi Bai International Airport Hanoi Vietnam',
+          },
+          {
+            time: 'Afternoon',
+            title: "Old Quarter · St. Joseph's Cathedral · Cafés",
+            category: 'Sightseeing',
+            notes: "Hotel @ Old Quarter · St. Joseph's Cathedral · Maison Marou Café Nha Tho · Loading T café (Miến Lươn Chân Cầm & Pho 10 Ly Quoc Su next door).",
+            mapQuery: "St. Joseph's Cathedral Hanoi Vietnam",
+          },
+          {
+            time: 'Dinner',
+            title: "Blake's House of Jazz (?) or Royal City",
+            category: 'Nightlife',
+            notes: 'Cozy live jazz night or dinner at Khu đô thị Royal City.',
+            mapQuery: "Blake's House of Jazz Hanoi Vietnam",
+          },
+        ],
+      },
+      {
+        day: 'Day 6',
+        date: 'Thu, Jan 28',
+        title: 'Hanoi Landmarks',
+        photo: PHOTOS.hanoi,
+        items: [
+          {
+            time: 'Morning',
+            title: "Phở bò Tư Lùn · Ho Chi Minh's Mausoleum · Imperial Citadel",
+            category: 'Sightseeing',
+            notes: 'Start with beef phở, visit the Mausoleum & Imperial Citadel of Thang Long (Ca Bop Egg Coffee nearby).',
+            mapQuery: 'Imperial Citadel of Thang Long Hanoi Vietnam',
+          },
+          {
+            time: 'Lunch',
+            title: "Pizza 4P's Hanoi Centre",
+            category: 'Food',
+            notes: 'Reservations open 30 days out.',
+            mapQuery: "Pizza 4P's Hanoi Centre",
+          },
+          {
+            time: 'Afternoon',
+            title: 'Temple of Literature · Train Street',
+            category: 'Sightseeing',
+            notes: 'Visit the Temple of Literature then head to the most scenic part of Train Street.',
+            mapQuery: 'Temple of Literature Hanoi Vietnam',
+          },
+          {
+            time: 'Dinner',
+            title: 'Luk Lak Vietnamese Restaurant',
+            category: 'Food',
+            notes: 'Evening Vietnamese dining in Hanoi.',
+            mapQuery: 'Luk Lak Vietnamese Restaurant Hanoi',
+          },
+        ],
+      },
+      {
+        day: 'Day 7',
+        date: 'Fri, Jan 29',
+        title: 'Incense Village',
+        photo: PHOTOS.artShop,
+        items: [
+          {
+            time: 'Morning / Lunch',
+            title: 'Incense Village + Hat Village Tour',
+            category: 'Tour',
+            notes: 'Quảng Phú Cầu Incense Village & Chuong Conical Hat Village.',
+            mapQuery: 'Quang Phu Cau Incense Village Hanoi Vietnam',
+          },
+          {
+            time: 'Dinner',
+            title: 'Phở Gà Nguyệt',
+            category: 'Food',
+            notes: 'Michelin Bib Gourmand chicken phở at 5B Phủ Doãn.',
+            mapQuery: 'Phở Gà Nguyệt 5B Phủ Doãn Hanoi',
+          },
+        ],
+      },
+      {
+        day: 'Day 8',
+        date: 'Sat, Jan 30',
+        title: 'Ha Long Bay?',
+        photo: PHOTOS.halong,
+        items: [
+          {
+            time: 'Morning',
+            title: 'Ha Long Bay?',
+            category: 'Tour',
+            notes: 'Full-day limestone karst cruise option from Hanoi.',
+            mapQuery: 'Ha Long Bay Vietnam',
+          },
+        ],
+      },
+    ];
+
+    /* =========================================================================
+     * TAB 3 DATA: ALL 55 CURATED SPOTS (NO PRICING — STRICTLY WHAT TO TRY/BUY)
+     * ========================================================================= */
+    const EXPLORE_SPOTS = [
+      // --- HANOI SHOPS (8) ---
+      {
+        id: 'hs-1',
+        category: 'Hanoi Shops',
+        subTag: 'Outdoor Gear',
+        name: 'The North Face Factory Outlet Original',
+        address: '105 Hàng Gai, Hoàn Kiếm, Hanoi',
+        notes: 'VNXK export-surplus windbreakers, waterproof hiking jackets, fleeces, and travel backpacks.',
+        photo: PHOTOS.outdoorGear,
+        mapQuery: '105 Hàng Gai, Hoàn Kiếm, Hanoi',
+      },
+      {
+        id: 'hs-2',
+        category: 'Hanoi Shops',
+        subTag: 'Shopping Street',
+        name: 'Hàng Bông Street',
+        address: 'Hàng Bông, Hoàn Kiếm, Hanoi',
+        notes: 'Row of local boutiques, linenwear, embroidered apparel, and export-surplus outdoor gear.',
+        photo: PHOTOS.shopping,
+        mapQuery: 'Hàng Bông Street, Hoàn Kiếm, Hanoi',
+      },
+      {
+        id: 'hs-3',
+        category: 'Hanoi Shops',
+        subTag: 'Shopping Street',
+        name: 'Nhà Chung Street',
+        address: 'Nhà Chung, Hoàn Kiếm, Hanoi',
+        notes: 'Boutique clothing, minimalist linen pieces, ceramic wares, and indie accessories near the Cathedral.',
+        photo: PHOTOS.shopping,
+        mapQuery: 'Nhà Chung Street, Hoàn Kiếm, Hanoi',
+      },
+      {
+        id: 'hs-4',
+        category: 'Hanoi Shops',
+        subTag: 'Shopping Streets',
+        name: 'Hàng Mành & Hàng Thùng Streets',
+        address: 'Hàng Mành & Hàng Thùng, Hoàn Kiếm, Hanoi',
+        notes: 'Compact streetware, casual basics, leather goods, and export-surplus racks tucked in the Old Quarter.',
+        photo: PHOTOS.outdoorGear,
+        mapQuery: 'Hàng Mành Street, Hoàn Kiếm, Hanoi',
+      },
+      {
+        id: 'hs-5',
+        category: 'Hanoi Shops',
+        subTag: 'Concept Store',
+        name: 'The Gate',
+        address: 'Old Quarter, Hoàn Kiếm, Hanoi',
+        notes: 'Curated local fashion labels, streetwear tees, and minimalist everyday pieces.',
+        photo: PHOTOS.shopping,
+        mapQuery: 'The Gate Hanoi Old Quarter',
+      },
+      {
+        id: 'hs-6',
+        category: 'Hanoi Shops',
+        subTag: 'Factory Outlet',
+        name: 'LEMAO – VietNam Factory Outlet',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Export-surplus jackets, athleisure wear, outerwear layers, and practical travel apparel.',
+        photo: PHOTOS.outdoorGear,
+        mapQuery: 'LEMAO VietNam Factory Outlet Hanoi',
+      },
+      {
+        id: 'hs-7',
+        category: 'Hanoi Shops',
+        subTag: 'Apparel & Lifestyle',
+        name: 'The Twenty Seven Klub',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Trendy local apparel, graphic tees, caps, and modern casualwear.',
+        photo: PHOTOS.shopping,
+        mapQuery: 'The Twenty Seven Klub Hanoi',
+      },
+      {
+        id: 'hs-8',
+        category: 'Hanoi Shops',
+        subTag: 'Art & Souvenirs',
+        name: 'Gói Gém Cafe, Souvenirs & Local Art Store',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Handcrafted art prints, postcards, ceramic trinkets, tote bags, and thoughtful Hanoi souvenirs.',
+        photo: PHOTOS.artShop,
+        mapQuery: 'Gói Gém Cafe Souvenirs Local Art Store Hanoi',
+      },
+
+      // --- HANOI RESTAURANTS (13) ---
+      {
+        id: 'hr-1',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Phở Gà Nguyệt',
+        address: '5B Phủ Doãn, Hàng Trống, Hoàn Kiếm',
+        notes: 'Michelin Bib Gourmand chicken phở — try Phở Đùi (chicken thigh) in broth or dry mixed (phở trộn) with peanuts & fried shallots.',
+        photo: PHOTOS.pho,
+        mapQuery: 'Phở Gà Nguyệt 5B Phủ Doãn Hanoi',
+      },
+      {
+        id: 'hr-2',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Miến Lươn Chân Cầm',
+        address: '1 Chân Cầm, Hoàn Kiếm',
+        notes: 'Crispy fried eel glass noodle soup (miến lươn nước) or dry mixed eel noodles (miến trộn).',
+        photo: PHOTOS.pho,
+        mapQuery: 'Miến Lươn Chân Cầm Hanoi',
+      },
+      {
+        id: 'hr-3',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Pho 10 Ly Quoc Su',
+        address: '10 Lý Quốc Sư, Hoàn Kiếm',
+        notes: 'Classic Hanoi beef phở — try Tái Chín (rare & well-done brisket) with crispy fried dough sticks (quẩy).',
+        photo: PHOTOS.pho,
+        mapQuery: 'Pho 10 Ly Quoc Su Hanoi',
+      },
+      {
+        id: 'hr-4',
+        category: 'Hanoi Restaurants',
+        subTag: 'Hoàn Kiếm',
+        name: 'Phở bò Tư Lùn',
+        address: '34 Ấu Triệu, Hoàn Kiếm',
+        notes: 'Rich, smoky traditional Northern beef phở served by a heritage family shop.',
+        photo: PHOTOS.pho,
+        mapQuery: 'Phở bò Tư Lùn Ấu Triệu Hanoi',
+      },
+      {
+        id: 'hr-5',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: "Pizza 4P’s Bao Khanh",
+        address: '11B Bảo Khánh, Hoàn Kiếm',
+        notes: 'Burrata Parma Ham pizza, Crab Tomato Cream pasta, and house-made cheeses.',
+        photo: PHOTOS.pizza,
+        mapQuery: "Pizza 4P's Bao Khanh Hanoi",
+      },
+      {
+        id: 'hr-6',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Thịt xiên nướng',
+        address: '1 Hàng Điếu, Hoàn Kiếm',
+        notes: 'Smoky charcoal-grilled pork skewers marinated in lemongrass and honey, great as a quick snack.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Thịt xiên nướng 1 Hàng Điếu Hanoi',
+      },
+      {
+        id: 'hr-7',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Gánh Hà Nội',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Approachable traditional Vietnamese home-style dishes, spring rolls, and classic Hanoi comfort sets.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Gánh Hà Nội restaurant',
+      },
+      {
+        id: 'hr-8',
+        category: 'Hanoi Restaurants',
+        subTag: 'Old Quarter',
+        name: 'Don Duck Old Quarter Restaurant',
+        address: '29 P. Bát Đàn, Hoàn Kiếm',
+        notes: 'Roast duck, duck spring rolls, duck phở, and crispy duck salad.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Don Duck Old Quarter Restaurant 29 Bat Dan Hanoi',
+      },
+      {
+        id: 'hr-9',
+        category: 'Hanoi Restaurants',
+        subTag: 'French Quarter',
+        name: "Pizza 4P’s Tràng Tiền",
+        address: '43 Tràng Tiền, Hoàn Kiếm',
+        notes: 'House-made burrata pizzas, Four Cheese pizza with honey, and seasonal appetizers.',
+        photo: PHOTOS.pizza,
+        mapQuery: "Pizza 4P's Trang Tien Hanoi",
+      },
+      {
+        id: 'hr-10',
+        category: 'Hanoi Restaurants',
+        subTag: 'French Quarter',
+        name: 'Luk Lak Vietnamese Restaurant',
+        address: '4A Lê Thánh Tông, Hoàn Kiếm',
+        notes: 'Elevated regional Vietnamese dishes — try their crispy pork belly, pomelo salad, and Hanoi classics.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Luk Lak Vietnamese Restaurant Hanoi',
+      },
+      {
+        id: 'hr-11',
+        category: 'Hanoi Restaurants',
+        subTag: 'Hai Bà Trưng',
+        name: 'Bún chả Hương Liên',
+        address: '24 Lê Văn Hưu, Hai Bà Trưng',
+        notes: 'Iconic charcoal-grilled pork patties & belly with rice vermicelli, herbs, and crispy seafood spring rolls.',
+        photo: PHOTOS.pho,
+        mapQuery: 'Bún chả Hương Liên Hanoi',
+      },
+      {
+        id: 'hr-12',
+        category: 'Hanoi Restaurants',
+        subTag: 'Ba Đình',
+        name: 'Bánh Cuốn Bà Xuân',
+        address: '16 Dốc Hoè Nhai, Ba Đình',
+        notes: 'Silky steamed rice rolls filled with minced pork and wood-ear mushrooms, served with warm dipping sauce.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Bánh Cuốn Bà Xuân 16 Dốc Hoè Nhai Hanoi',
+      },
+      {
+        id: 'hr-13',
+        category: 'Hanoi Restaurants',
+        subTag: 'Ba Đình',
+        name: 'Bún cá Hương Thuỷ - Hồng Phúc',
+        address: 'Hồng Phúc, Ba Đình',
+        notes: 'Crispy fried fish noodle soup with dill, tomatoes, and tangy Northern broth.',
+        photo: PHOTOS.pho,
+        mapQuery: 'Bún cá Hương Thuỷ Hồng Phúc Hanoi',
+      },
+
+      // --- HANOI CAFES & JAZZ (17) ---
+      {
+        id: 'hc-1',
+        category: 'Cafes & Jazz',
+        subTag: 'Chocolate Cafe',
+        name: 'Maison Marou Café Nha Tho',
+        address: '20 Nhà Thờ, Hoàn Kiếm',
+        notes: 'Single-origin Vietnamese hot chocolate, cacao pastries, and bean-to-bar chocolate gifts.',
+        photo: PHOTOS.dessert,
+        mapQuery: 'Maison Marou Café Nha Tho Hanoi',
+      },
+      {
+        id: 'hc-2',
+        category: 'Cafes & Jazz',
+        subTag: 'Heritage Cafe',
+        name: 'Loading T café',
+        address: '8 Chân Cầm, Hoàn Kiếm',
+        notes: 'Cinnamon egg coffee served inside a charming French colonial balcony townhouse.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Loading T café 8 Chân Cầm Hanoi',
+      },
+      {
+        id: 'hc-3',
+        category: 'Cafes & Jazz',
+        subTag: 'Dessert',
+        name: 'Chè khúc bạch Linh Linhh',
+        address: 'Old Quarter, Hanoi',
+        notes: 'Chilled almond jelly dessert soup with lychee, longan, and toasted almond flakes.',
+        photo: PHOTOS.dessert,
+        mapQuery: 'Chè khúc bạch Linh Linhh Hanoi',
+      },
+      {
+        id: 'hc-4',
+        category: 'Cafes & Jazz',
+        subTag: 'Dessert & Cafe',
+        name: 'Little Bowl',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Traditional Hanoi chè bowls, sweet soups, and nostalgic desserts.',
+        photo: PHOTOS.dessert,
+        mapQuery: 'Little Bowl Hanoi',
+      },
+      {
+        id: 'hc-5',
+        category: 'Cafes & Jazz',
+        subTag: 'Live Jazz',
+        name: "Blake's House of Jazz",
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Intimate live jazz nights paired with classic cocktails and cozy speakeasy atmosphere.',
+        photo: PHOTOS.jazz,
+        mapQuery: "Blake's House of Jazz Hanoi",
+      },
+      {
+        id: 'hc-6',
+        category: 'Cafes & Jazz',
+        subTag: 'Specialty Coffee',
+        name: 'Hanoi Coffee Culture',
+        address: 'Old Quarter, Hanoi',
+        notes: 'Vietnamese pour-overs, creamy egg coffee, and relaxed local seating.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Hanoi Coffee Culture',
+      },
+      {
+        id: 'hc-7',
+        category: 'Cafes & Jazz',
+        subTag: 'Aesthetic Cafe',
+        name: 'STILL COLOR CAFÉ',
+        address: 'Hanoi',
+        notes: 'Minimalist warm-toned interiors, matcha lattes, and quiet afternoon vibes.',
+        photo: PHOTOS.cafeAesthetic,
+        mapQuery: 'STILL COLOR CAFÉ Hanoi',
+      },
+      {
+        id: 'hc-8',
+        category: 'Cafes & Jazz',
+        subTag: 'Book Cafe',
+        name: 'Tranquil',
+        address: '5 Nguyễn Quang Bích, Hoàn Kiếm',
+        notes: 'Tucked-away wooden courtyard café for reading, acoustic vibes, and smooth iced coffee.',
+        photo: PHOTOS.cafeAesthetic,
+        mapQuery: 'Tranquil Books & Coffee Hanoi',
+      },
+      {
+        id: 'hc-9',
+        category: 'Cafes & Jazz',
+        subTag: 'Egg Coffee',
+        name: 'Ca Bop (Egg Coffee)',
+        address: 'Near Imperial Citadel, Ba Đình',
+        notes: 'Signature whipped egg coffee with rich custard foam and nostalgic decor.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Ca Bop Egg Coffee Hanoi',
+      },
+      {
+        id: 'hc-10',
+        category: 'Cafes & Jazz',
+        subTag: 'Cafe & Workshop',
+        name: 'Terra Café & Workshops',
+        address: 'Hanoi',
+        notes: 'Artisan drinks paired with cozy creative workshops and leafy ambiance.',
+        photo: PHOTOS.cafeAesthetic,
+        mapQuery: 'Terra Café & Workshops Hanoi',
+      },
+      {
+        id: 'hc-11',
+        category: 'Cafes & Jazz',
+        subTag: 'Flagship Cafe',
+        name: 'Maison Marou Flagship Hanoi',
+        address: '91A Thợ Nhuộm, Hoàn Kiếm',
+        notes: 'Larger flagship space for signature chocolate tarts, iced cacao, and gift bars.',
+        photo: PHOTOS.dessert,
+        mapQuery: 'Maison Marou Flagship Hanoi',
+      },
+      {
+        id: 'hc-12',
+        category: 'Cafes & Jazz',
+        subTag: 'Classic Chain',
+        name: 'Cộng Cà Phê',
+        address: 'Hoàn Kiếm, Hanoi',
+        notes: 'Iconic frozen coconut coffee (Cốt Dừa Cà Phê) in vintage wartime-retro interiors.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Cộng Cà Phê Hoàn Kiếm Hanoi',
+      },
+      {
+        id: 'hc-13',
+        category: 'Cafes & Jazz',
+        subTag: 'Tea Room',
+        name: 'The Lanes Café Tea Room',
+        address: 'Hanoi',
+        notes: 'Calming tea sets, floral infusions, and refined afternoon pastries.',
+        photo: PHOTOS.cafeAesthetic,
+        mapQuery: 'The Lanes Café Tea Room Hanoi',
+      },
+      {
+        id: 'hc-14',
+        category: 'Cafes & Jazz',
+        subTag: 'Coffee Stand',
+        name: 'TOKA COFFEE STAND',
+        address: 'Hanoi',
+        notes: 'Crisp iced espresso drinks, minimalist takeaway bar, and specialty beans.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'TOKA COFFEE STAND Hanoi',
+      },
+      {
+        id: 'hc-15',
+        category: 'Cafes & Jazz',
+        subTag: 'Art Space',
+        name: 'Engels (Ăng-Ghen) Heritage Cafe & Art Space',
+        address: 'Hanoi',
+        notes: 'Heritage house combining specialty coffee with curated local art displays.',
+        photo: PHOTOS.artShop,
+        mapQuery: 'Engels Heritage Cafe Art Space Hanoi',
+      },
+      {
+        id: 'hc-16',
+        category: 'Cafes & Jazz',
+        subTag: 'Cat & Book Cafe',
+        name: 'Oleoleo Coffee Books & Cats',
+        address: '63 P. Trúc Bạch, Ba Đình',
+        notes: 'Cozy neighborhood hangout near West Lake with friendly cats, shelves of books, and iced drinks.',
+        photo: PHOTOS.catCafe,
+        mapQuery: 'Oleoleo Coffee Books & Cats 63 Trúc Bạch Hanoi',
+      },
+      {
+        id: 'hc-17',
+        category: 'Cafes & Jazz',
+        subTag: 'Roastery',
+        name: 'Su Quan Roastery',
+        address: 'Ngọc Hà, Ba Đình',
+        notes: 'House-roasted Vietnamese specialty beans, cold brew, and relaxed Ba Đình vibe.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Su Quan Roastery Ba Đình Hanoi',
+      },
+
+      // --- DA NANG & HOI AN (17) ---
+      {
+        id: 'dh-1',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Dining',
+        name: 'LUK LAK',
+        address: '28 Bạch Đằng, Hải Châu, Da Nang',
+        notes: 'Riverside Vietnamese restaurant — try crispy pork belly, regional samplers, and tropical mocktails.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'LUK LAK Restaurant Da Nang',
+      },
+      {
+        id: 'dh-2',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Dining',
+        name: 'Nhà hàng Madame Lân',
+        address: '04 Bạch Đằng, Hải Châu, Da Nang',
+        notes: 'Lantern-lit courtyard serving classic Central Vietnamese dishes, spring rolls, and fresh seafood.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Nhà hàng Madame Lân Da Nang',
+      },
+      {
+        id: 'dh-3',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Dining',
+        name: 'Nhà hàng Nhà Gỗ Việt Đà Nẵng',
+        address: 'Da Nang',
+        notes: 'Traditional wooden-house dining with homestyle Vietnamese plates and grilled specialties.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Nhà hàng Nhà Gỗ Việt Đà Nẵng',
+      },
+      {
+        id: 'dh-4',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Local Eats',
+        name: 'Bánh Xèo 76',
+        address: 'Da Nang',
+        notes: 'Crispy sizzling bánh xèo crepes wrapped in rice paper with herbs and rich peanut dipping sauce.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Bánh Xèo 76 Da Nang',
+      },
+      {
+        id: 'dh-5',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Local Eats',
+        name: 'Hải sản Quang Trường',
+        address: 'Da Nang',
+        notes: 'Casual spot known for crispy bánh xèo and fresh Da Nang seafood dishes.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Hải sản Quang Trường Da Nang',
+      },
+      {
+        id: 'dh-6',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Breakfast',
+        name: 'Grandma Vượng’s Artisan Banh Mi & Charcuterie',
+        address: 'Da Nang',
+        notes: 'Crusty artisan bánh mì packed with house-made charcuterie, pâté, and pickled veggies.',
+        photo: PHOTOS.banhmi,
+        mapQuery: 'Grandma Vượng Artisan Banh Mi Da Nang',
+      },
+      {
+        id: 'dh-7',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Cafe',
+        name: 'Cà Phê Muối Huế - Bản',
+        address: 'Da Nang',
+        notes: 'Signature Hue salted cream coffee — rich, velvety, and balanced sweet-salty foam.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Cà Phê Muối Huế Bản Da Nang',
+      },
+      {
+        id: 'dh-8',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Cafe',
+        name: 'Oslow Coffee',
+        address: 'Da Nang',
+        notes: 'Bright coastal minimalist café ideal for iced lattes and morning chill.',
+        photo: PHOTOS.cafeAesthetic,
+        mapQuery: 'Oslow Coffee Da Nang',
+      },
+      {
+        id: 'dh-9',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Lunch',
+        name: 'NU ĐỒ',
+        address: 'Da Nang',
+        notes: 'Elevated Central Vietnamese noodle bowls (Mì Quảng) with bright herbs and savory broth.',
+        photo: PHOTOS.pho,
+        mapQuery: 'NU ĐỒ Kitchen Da Nang',
+      },
+      {
+        id: 'dh-10',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Cafe',
+        name: 'Eggyolk Coffee - Đà Nẵng',
+        address: 'Da Nang',
+        notes: 'Thick, frothy egg coffee and creative espresso drinks in a warm aesthetic space.',
+        photo: PHOTOS.coffee,
+        mapQuery: 'Eggyolk Coffee Đà Nẵng',
+      },
+      {
+        id: 'dh-11',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Cat Cafe',
+        name: 'Đốm Café',
+        address: 'Da Nang',
+        notes: 'Relaxed local café famous for its adorable fat orange cat and cozy corners.',
+        photo: PHOTOS.catCafe,
+        mapQuery: 'Đốm Café Da Nang',
+      },
+      {
+        id: 'dh-12',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Da Nang · Night Market',
+        name: 'Chợ Đêm Sơn Trà',
+        address: 'Mai Hắc Đế, Sơn Trà, Da Nang',
+        notes: 'Street food stalls, grilled seafood skewers, fruit shakes, and souvenirs right by Dragon Bridge.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Son Tra Night Market Da Nang',
+      },
+      {
+        id: 'dh-13',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Hoi An · Lunch',
+        name: 'Quán cơm Sơn Phạm',
+        address: 'Hoi An',
+        notes: 'Smoky grilled pork broken rice and crispy pork belly plates.',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'Quán cơm Sơn Phạm Hoi An',
+      },
+      {
+        id: 'dh-14',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Hoi An · Classic',
+        name: 'White Rose Restaurant',
+        address: '533 Hai Bà Trưng, Hoi An',
+        notes: 'Iconic delicate white rose dumplings and crispy "Hoi An pizza" (fried wontons).',
+        photo: PHOTOS.streetfood,
+        mapQuery: 'White Rose Restaurant Hoi An',
+      },
+      {
+        id: 'dh-15',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Hoi An · Banh Mi',
+        name: 'Madam Khanh - The Banh Mi Queen',
+        address: '115 Trần Cao Vân, Hoi An',
+        notes: 'Loaded mixed bánh mì with house sauces, grilled meats, herbs, and crispy baguette.',
+        photo: PHOTOS.banhmi,
+        mapQuery: 'Madam Khanh The Banh Mi Queen Hoi An',
+      },
+      {
+        id: 'dh-16',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Hoi An · Specialty',
+        name: 'Quán Cao lầu Bá Lễ',
+        address: '49/3 Trần Hưng Đạo, Hoi An',
+        notes: 'Authentic Cao Lầu chewy dry noodles topped with char siu pork, greens, and crispy crackers.',
+        photo: PHOTOS.pho,
+        mapQuery: 'Quán Cao lầu Bá Lễ Hoi An',
+      },
+      {
+        id: 'dh-17',
+        category: 'Da Nang & Hoi An',
+        subTag: 'Hoi An · Promenade',
+        name: 'Hoi An Old Town (Hoàng Diệu St)',
+        address: 'Hoàng Diệu St, Minh An, Hoi An',
+        notes: 'Lantern-lit riverside stroll, heritage yellow shophouses, leather goods, and handcrafted souvenirs.',
+        photo: PHOTOS.hoian,
+        mapQuery: 'Hoàng Diệu Street Hoi An Old Town',
+      },
+    ];
+
+    /* =========================================================================
+     * STATE MANAGEMENT
+     * ========================================================================= */
+    let activeTab = 'home';
+    let activeDayFilter = 'All';
+    let activeExploreCategory = 'All';
+    let searchQuery = '';
+    let favorites = JSON.parse(localStorage.getItem('wander_vn2027_favs') || '[]');
+    let currentModalSpotId = null;
+
+    const EXPLORE_CATEGORIES = [
+      'All',
+      'Hanoi Shops',
+      'Hanoi Restaurants',
+      'Cafes & Jazz',
+      'Da Nang & Hoi An',
+    ];
+
+    /* =========================================================================
+     * INITIALIZATION
+     * ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCountdown();
+      renderDayFilterPills();
+      renderItinerary();
+      renderExploreFilterPills();
+      renderExploreGrid();
+      updateSavedUI();
+
+      // Home search bar jumps smoothly to Explore with live filter
+      const homeInput = document.getElementById('homeSearchInput');
+      homeInput.addEventListener('input', (e) => {
+        const val = e.target.value;
+        document.getElementById('exploreSearchInput').value = val;
+        searchQuery = val.trim().toLowerCase();
+        toggleClearBtn();
+        if (searchQuery.length >= 2) {
+          activeExploreCategory = 'All';
+          renderExploreFilterPills();
+          renderExploreGrid();
+          switchTab('explore');
+          setTimeout(() => {
+            const expInput = document.getElementById('exploreSearchInput');
+            expInput.focus();
+            expInput.setSelectionRange(val.length, val.length);
+          }, 50);
+        }
+      });
+
+      // Explore live search
+      const expInput = document.getElementById('exploreSearchInput');
+      expInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        toggleClearBtn();
+        renderExploreGrid();
+      });
+    });
+
+    function updateCountdown() {
+      const target = new Date('2027-01-23T00:00:00+08:00');
+      const now = new Date();
+      const diffMs = target - now;
+      const days = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+      document.getElementById('heroCountdownPill').textContent =
+        days === 0 ? 'Trip Day!' : `${days} Days Left`;
+      document.getElementById('accomsDaysLeft').textContent = days;
+    }
+
+    function toggleClearBtn() {
+      const btn = document.getElementById('clearExploreSearch');
+      btn.classList.toggle('hidden', searchQuery.length === 0);
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('exploreSearchInput').value = '';
+      document.getElementById('homeSearchInput').value = '';
+      toggleClearBtn();
+      renderExploreGrid();
+    }
+
+    /* =========================================================================
+     * NAVIGATION
+     * ========================================================================= */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['home', 'itinerary', 'explore', 'accoms'].forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        panel.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-tealPrimary', isActive);
+        btn.classList.toggle('text-slateMuted', !isActive);
+        btn.querySelector('span').classList.toggle('font-bold', isActive);
+        btn.querySelector('span').classList.toggle('font-semibold', !isActive);
+      });
+
+      document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'home') updateSavedUI();
+    }
+
+    function jumpToExploreCategory(cat, queryText) {
+      activeExploreCategory = cat;
+      searchQuery = queryText ? queryText.toLowerCase() : '';
+      document.getElementById('exploreSearchInput').value = queryText || '';
+      toggleClearBtn();
+      renderExploreFilterPills();
+      renderExploreGrid();
+      switchTab('explore');
+    }
+
+    /* =========================================================================
+     * TAB 2: ITINERARY RENDERING
+     * ========================================================================= */
+    function renderDayFilterPills() {
+      const wrap = document.getElementById('dayFilterPills');
+      const labels = ['All', ...ITINERARY_DAYS.map((d) => d.day)];
+      wrap.innerHTML = labels
+        .map((label) => {
+          const active = activeDayFilter === label;
+          return `
+            <button
+              onclick="selectDayFilter('${label}')"
+              class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
+                active
+                  ? 'bg-tealPrimary text-white shadow-wander'
+                  : 'bg-white text-slateMuted border border-slate-100 hover:border-sageSoft'
+              }"
+            >
+              ${label}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectDayFilter(dayLabel) {
+      activeDayFilter = dayLabel;
+      renderDayFilterPills();
+      renderItinerary();
+    }
+
+    function categoryBadgeStyle(cat) {
+      switch (cat) {
+        case 'Flight':
+          return 'bg-tealPrimary/10 text-tealPrimary';
+        case 'Food':
+        case 'Cafe':
+          return 'bg-sandLight text-charcoal';
+        case 'Tour':
+          return 'bg-sageLight text-tealPrimary';
+        default:
+          return 'bg-slate-100 text-slateMuted';
+      }
+    }
+
+    function renderItinerary() {
+      const list = document.getElementById('itineraryList');
+      const filtered =
+        activeDayFilter === 'All'
+          ? ITINERARY_DAYS
+          : ITINERARY_DAYS.filter((d) => d.day === activeDayFilter);
+
+      list.innerHTML = filtered
+        .map(
+          (dayObj) => `
+        <article class="bg-white rounded-[24px] overflow-hidden shadow-wander border border-slate-100">
+          <!-- Day Header Banner -->
+          <div class="h-28 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-tealDark">
+            <img
+              src="${dayObj.photo}"
+              alt="${dayObj.title}"
+              onerror="this.style.display='none'"
+              class="w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-r from-tealDark/90 via-tealPrimary/60 to-transparent"></div>
+            <div class="absolute inset-0 p-4 flex flex-col justify-end text-white">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sandWarm">${dayObj.day} · ${dayObj.date}</span>
+              <h2 class="text-xl font-extrabold leading-tight">${dayObj.title}</h2>
+            </div>
+          </div>
+
+          <!-- Timeline Rows -->
+          <div class="p-4 space-y-4">
+            ${dayObj.items
+              .map(
+                (item, idx) => `
+              <div class="flex gap-3 relative ${idx < dayObj.items.length - 1 ? 'pb-4 border-b border-slate-100' : ''}">
+                <div class="shrink-0 w-2.5 h-2.5 rounded-full bg-tealPrimary ring-4 ring-sageLight mt-1.5"></div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="text-[11px] font-bold text-sageSoft uppercase tracking-wide">${item.time}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${categoryBadgeStyle(item.category)}">
+                      ${item.category}
+                    </span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-charcoal mt-1 leading-snug">${item.title}</h3>
+                  <p class="text-xs text-slateMuted font-medium mt-1 leading-relaxed">${item.notes}</p>
+                  <a
+                    href="${MAPS_URL(item.mapQuery)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-2 hover:underline"
+                  >
+                    Open in Maps →
+                  </a>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </article>
+      `
+        )
+        .join('');
+    }
+
+    /* =========================================================================
+     * TAB 3: EXPLORE RENDERING
+     * ========================================================================= */
+    function renderExploreFilterPills() {
+      const wrap = document.getElementById('exploreFilterPills');
+      const pills = [...EXPLORE_CATEGORIES];
+      if (activeExploreCategory === 'Saved' && !pills.includes('Saved')) {
+        pills.unshift('Saved');
+      }
+
+      wrap.innerHTML = pills
+        .map((cat) => {
+          const active = activeExploreCategory === cat;
+          return `
+            <button
+              onclick="setExploreFilter('${cat}')"
+              class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${
+                active
+                  ? 'bg-tealPrimary text-white shadow-wander'
+                  : 'bg-white text-slateMuted border border-slate-100 hover:border-sageSoft'
+              }"
+            >
+              ${cat === 'Saved' ? '♥ Saved' : cat}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function setExploreFilter(cat) {
+      activeExploreCategory = cat;
+      renderExploreFilterPills();
+      renderExploreGrid();
+    }
+
+    function getFilteredSpots() {
+      return EXPLORE_SPOTS.filter((spot) => {
+        const matchCategory =
+          activeExploreCategory === 'All'
+            ? true
+            : activeExploreCategory === 'Saved'
+            ? favorites.includes(spot.id)
+            : spot.category === activeExploreCategory;
+
+        if (!matchCategory) return false;
+        if (!searchQuery) return true;
+
+        const haystack = `${spot.name} ${spot.subTag} ${spot.address} ${spot.notes} ${spot.category}`.toLowerCase();
+        return haystack.includes(searchQuery);
+      });
+    }
+
+    function renderExploreGrid() {
+      const grid = document.getElementById('exploreGrid');
+      const countEl = document.getElementById('exploreResultCount');
+      const items = getFilteredSpots();
+
+      countEl.textContent = `Showing ${items.length} ${items.length === 1 ? 'place' : 'places'}${
+        activeExploreCategory !== 'All' ? ` in ${activeExploreCategory}` : ''
+      }`;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-[24px] p-8 text-center shadow-wander border border-slate-100">
+            <p class="text-2xl mb-2">🧭</p>
+            <h3 class="text-sm font-extrabold text-charcoal">No matching places found</h3>
+            <p class="text-xs text-slateMuted mt-1">Try another search term or switch categories.</p>
+            <button
+              onclick="activeExploreCategory='All'; clearSearch(); renderExploreFilterPills();"
+              class="mt-4 px-4 py-2 rounded-full bg-tealPrimary text-white text-xs font-bold"
+            >
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items
+        .map((spot) => {
+          const isFav = favorites.includes(spot.id);
+          return `
+            <article
+              onclick="openModal('${spot.id}')"
+              class="bg-white rounded-[20px] overflow-hidden shadow-wander border border-slate-100 hover:shadow-wanderHover transition cursor-pointer flex flex-col group"
+            >
+              <div class="h-36 relative overflow-hidden bg-gradient-to-br from-tealPrimary to-sageSoft">
+                <img
+                  src="${spot.photo}"
+                  alt="${spot.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/95 text-tealPrimary text-[10px] font-bold shadow-sm">
+                  ${spot.subTag}
+                </span>
+                <button
+                  onclick="event.stopPropagation(); toggleFavorite('${spot.id}');"
+                  aria-label="Toggle favorite"
+                  class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center text-sm shadow-sm transition active:scale-90 ${
+                    isFav ? 'text-rose-500' : 'text-slateMuted'
+                  }"
+                >
+                  ${isFav ? '♥' : '♡'}
+                </button>
+              </div>
+
+              <div class="p-4 flex-1 flex flex-col">
+                <h3 class="text-sm font-extrabold text-charcoal leading-snug line-clamp-1">${spot.name}</h3>
+                <p class="text-[11px] font-medium text-sageSoft mt-0.5 truncate">📍 ${spot.address}</p>
+                <p class="text-xs text-slateMuted font-medium mt-2 leading-relaxed line-clamp-2 flex-1">
+                  ${spot.notes}
+                </p>
+                <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slateMuted">${spot.category}</span>
+                  <a
+                    href="${MAPS_URL(spot.mapQuery)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onclick="event.stopPropagation()"
+                    class="text-[11px] font-bold text-tealPrimary hover:underline"
+                  >
+                    Open in Maps →
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+     * FAVORITES (LOCAL STORAGE)
+     * ========================================================================= */
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter((item) => item !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('wander_vn2027_favs', JSON.stringify(favorites));
+      updateSavedUI();
+      renderExploreGrid();
+      if (currentModalSpotId === id) {
+        updateModalFavButton(id);
+      }
+    }
+
+    function updateSavedUI() {
+      const count = favorites.length;
+      document.getElementById('exploreSavedCount').textContent = count;
+      const heart = document.getElementById('exploreSavedHeart');
+      heart.textContent = count > 0 ? '♥' : '♡';
+      heart.className = count > 0 ? 'text-rose-500' : 'text-slateMuted';
+
+      const homeSection = document.getElementById('homeSavedSection');
+      const homeList = document.getElementById('homeSavedList');
+
+      if (count === 0) {
+        homeSection.classList.add('hidden');
+        return;
+      }
+
+      homeSection.classList.remove('hidden');
+      const savedSpots = EXPLORE_SPOTS.filter((s) => favorites.includes(s.id)).slice(0, 4);
+      homeList.innerHTML = savedSpots
+        .map(
+          (spot) => `
+        <div
+          onclick="openModal('${spot.id}')"
+          class="bg-white rounded-2xl p-3 shadow-wander border border-slate-100 flex items-center gap-3 cursor-pointer hover:shadow-wanderHover transition"
+        >
+          <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-gradient-to-br from-tealPrimary to-sageSoft">
+            <img src="${spot.photo}" alt="${spot.name}" onerror="this.style.display='none'" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-extrabold text-charcoal truncate">${spot.name}</p>
+            <p class="text-[10px] font-medium text-slateMuted truncate">${spot.subTag}</p>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    /* =========================================================================
+     * DETAIL MODAL SHEET
+     * ========================================================================= */
+    function openModal(id) {
+      const spot = EXPLORE_SPOTS.find((s) => s.id === id);
+      if (!spot) return;
+
+      currentModalSpotId = id;
+      const img = document.getElementById('modalImage');
+      img.style.display = 'block';
+      img.src = spot.photo;
+      img.alt = spot.name;
+
+      document.getElementById('modalCategoryPill').textContent = spot.category;
+      document.getElementById('modalTitle').textContent = spot.name;
+      document.getElementById('modalSubtitle').textContent = spot.subTag;
+      document.getElementById('modalAddress').textContent = spot.address;
+      document.getElementById('modalNotes').textContent = spot.notes;
+      document.getElementById('modalMapsLink').href = MAPS_URL(spot.mapQuery);
+
+      updateModalFavButton(id);
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateModalFavButton(id) {
+      const isFav = favorites.includes(id);
+      const btn = document.getElementById('modalFavBtn');
+      btn.textContent = isFav ? '♥' : '♡';
+      btn.classList.toggle('text-rose-500', isFav);
+      btn.classList.toggle('text-charcoal', !isFav);
+    }
+
+    function toggleModalFavorite() {
+      if (currentModalSpotId) toggleFavorite(currentModalSpotId);
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      currentModalSpotId = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
