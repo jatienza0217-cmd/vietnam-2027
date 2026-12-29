@@ -1555,7 +1555,7 @@
     }
 
     function getPlace(spot) {
-      if (KEY === 'AIzaSyB7XZlvfHSKPMnt7EAS6ee3NjHFqcpVT60') return Promise.resolve(null);
+      if (KEY === 'PASTE_KEY_HERE') return Promise.resolve(null);
       if (!placeCache.has(spot.id)) {
         placeCache.set(spot.id, loadPlace(spot).catch((err) => {
           console.warn(spot.name, err);
