@@ -6683,19 +6683,24 @@
           await renderPreviewPdfPages();
         } catch (err) {
           if (document.getElementById('filePreviewModal').classList.contains('hidden')) return;
-          console.warn('PDF.js fallback to native viewer:', err);
-          const reason = (err && /CORS|Failed to fetch|network|Load failed|MissingPDF|timeout/i.test(String(err.message || err)))
-            ? 'Network/CORS blocked full viewer'
-            : 'Native viewer fallback';
+          console.warn('PDF.js fallback:', err);
           const safeUrl = doc.remoteUrl || currentPreviewUrl;
+          const isRemoteHttps = /^https:\/\//i.test(safeUrl || '');
+          const embedSrc = isRemoteHttps
+            ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(safeUrl)}`
+            : `${safeUrl}#view=FitH`;
+          const isCorsOrNet = err && /CORS|Failed to fetch|network|Load failed|MissingPDF|timeout/i.test(String(err.message || err));
+          const reason = isRemoteHttps
+            ? (isCorsOrNet ? 'Using full-width cloud viewer' : 'Using cloud viewer')
+            : 'Using native viewer';
           body.style.alignItems = 'stretch';
           body.innerHTML = `
             <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-soft border border-bdr text-[11px] font-semibold text-charcoal shrink-0">
               <span>${reason}</span>
               <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="text-tealPrimary font-bold underline shrink-0">Open full PDF</a>
             </div>
-            <div id="previewFallbackWrap" class="w-full shrink-0 transition-all duration-150" style="height: 72vh;">
-              <iframe id="previewFallbackIframe" src="${safeUrl}#view=FitH" class="w-full h-full rounded-xl bg-white border border-bdr"></iframe>
+            <div id="previewFallbackWrap" class="w-full shrink-0 transition-all duration-150" style="height: 74vh;">
+              <iframe id="previewFallbackIframe" src="${embedSrc}" class="w-full h-full rounded-xl bg-white border border-bdr"></iframe>
             </div>`;
           applyPreviewFallbackZoom();
           if (info) info.textContent = 'PDF';
