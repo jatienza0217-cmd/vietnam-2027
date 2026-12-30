@@ -601,7 +601,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: max(22px, env(safe-area-inset-top, 0px));
+      height: max(36px, calc(env(safe-area-inset-top, 0px) + 18px));
       z-index: 35;
       background: transparent;
       border: 0;
@@ -803,10 +803,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-soft">
+<body class="min-h-screen flex justify-center bg-canvas md:bg-soft">
 
   <!-- Main Responsive App Shell (Mobile-first showcase up to 768px/960px gracefully) -->
-  <div id="app" class="w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] h-[100dvh] bg-canvas relative flex flex-col shadow-2xl overflow-hidden">
+  <div id="app" class="w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] fixed inset-0 mx-auto md:relative md:inset-auto md:h-[100dvh] bg-canvas flex flex-col md:shadow-2xl overflow-hidden">
 
     <!-- Main Viewport (4-wide GPU Filmstrip) -->
     <main id="mainContent" class="relative flex-1 overflow-hidden">
@@ -7004,7 +7004,7 @@
     }
 
     function scrollActiveTabToTop() {
-      const panel = document.getElementById(`tab-${currentTab || 'home'}`);
+      const panel = document.getElementById(`tab-${activeTab || 'home'}`);
       if (panel && panel.scrollTop > 0) {
         panel.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -7016,7 +7016,7 @@
       const zone = document.getElementById('topScrollZone');
       if (!zone) return;
       const sync = () => {
-        const panel = document.getElementById(`tab-${currentTab || 'home'}`);
+        const panel = document.getElementById(`tab-${activeTab || 'home'}`);
         zone.classList.toggle('is-active', !!(panel && panel.scrollTop > 20));
       };
       ['home', 'itinerary', 'explore', 'files'].forEach((t) => {
