@@ -3458,6 +3458,33 @@
       if (typeof updateDayStripArrows === 'function') requestAnimationFrame(updateDayStripArrows);
     }
 
+    function getSmartDefaultDayLabel() {
+      const TRIP_START = new Date(2027, 0, 23); // Jan 23, 2027 (local)
+      const now = new Date();
+      // Roll over to the next day at 10:00 PM (22:00) local time
+      const effective = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (now.getHours() >= 22) {
+        effective.setDate(effective.getDate() + 1);
+      }
+      const diffMs = effective.getTime() - TRIP_START.getTime();
+      const diffDays = Math.round(diffMs / 86400000);
+      const totalDays = Array.isArray(itineraryDays) && itineraryDays.length ? itineraryDays.length : 10;
+      const clampedIdx = Math.max(0, Math.min(totalDays - 1, diffDays));
+      const dayObj = Array.isArray(itineraryDays) ? itineraryDays[clampedIdx] : null;
+      return dayObj ? dayObj.day : `Day ${clampedIdx + 1}`;
+    }
+
+    function scrollActiveDayPillIntoView() {
+      const strip = document.getElementById('dayFilterPills');
+      if (!strip) return;
+      const activeBtn = strip.querySelector('[aria-pressed="true"]') || strip.querySelector('.bg-tealPrimary');
+      if (!activeBtn) return;
+      const stripRect = strip.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const targetLeft = strip.scrollLeft + (btnRect.left - stripRect.left) - (stripRect.width / 2) + (btnRect.width / 2);
+      strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+
     function selectDayFilter(dayLabel) {
       activeDayFilter = dayLabel;
       renderDayFilterPills();
@@ -4567,7 +4594,16 @@
         if (panel) panel.scrollTo({ top: 0, behavior: 'smooth' });
       }
       if (tabName === 'home') { updateSavedUI(); if (typeof renderHomeDestinations === 'function') renderHomeDestinations(); }
-      if (tabName === 'itinerary' && typeof updateDayStripArrows === 'function') setTimeout(updateDayStripArrows, 100);
+      if (tabName === 'itinerary') {
+        if (!alreadyOnTab && typeof getSmartDefaultDayLabel === 'function' && !(opts && opts.keepDay)) {
+          const targetDay = getSmartDefaultDayLabel();
+          if (activeDayFilter !== targetDay) {
+            selectDayFilter(targetDay);
+          }
+          setTimeout(scrollActiveDayPillIntoView, 120);
+        }
+        if (typeof updateDayStripArrows === 'function') setTimeout(updateDayStripArrows, 100);
+      }
       if (tabName === 'files' && typeof renderDocs === 'function') renderDocs();
       if (typeof window.updateScrollDownBtn === 'function') {
         setTimeout(window.updateScrollDownBtn, 80);
@@ -7174,6 +7210,10 @@
       initModalSwipeDismiss();
       initTopScrollZone();
       initLiveWeather();
+      if (typeof getSmartDefaultDayLabel === 'function' && typeof selectDayFilter === 'function') {
+        const startDay = getSmartDefaultDayLabel();
+        if (activeDayFilter !== startDay) selectDayFilter(startDay);
+      }
       const savedCfgRaw = localStorage.getItem(FB_CFG_STORAGE_KEY);
       const savedCfg = savedCfgRaw ? parseFirebaseConfig(savedCfgRaw) : DEFAULT_FIREBASE_CONFIG;
       if (savedCfg) {
