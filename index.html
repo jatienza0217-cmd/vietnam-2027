@@ -1579,8 +1579,8 @@
             </div>
           </div>
 
-          <!-- Flight 2: Mid-trip Domestic DAD -> HAN -->
-          <div class="rounded-[20px] border border-dashed border-sageSoft bg-sageLight/40 p-4 space-y-2">
+          <!-- Flight 2: Mid-trip Domestic DAD -> HAN (auto-updates from Files tab) -->
+          <div id="domesticFlightCard" class="rounded-[20px] border border-dashed border-sageSoft bg-sageLight/40 p-4 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-tealPrimary text-onPrimary font-black text-xs flex items-center justify-center shrink-0">VN</div>
@@ -1929,7 +1929,7 @@
                 class="w-full h-full object-cover"
               />
             </div>
-            <div class="flex-1 min-w-0">
+            <div id="stayDaNangBody" class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sandLight text-charcoal">
                   Jan 23 – 27
@@ -1958,7 +1958,7 @@
                 class="w-full h-full object-cover"
               />
             </div>
-            <div class="flex-1 min-w-0">
+            <div id="stayHanoiBody" class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sageLight text-tealPrimary">
                   Jan 27 – Feb 1
@@ -5150,6 +5150,7 @@
     }
 
     function openAccomsModal() {
+      if (typeof syncTripCardsFromDocs === 'function') syncTripCardsFromDocs();
       document.getElementById('accomsModal')?.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -5158,6 +5159,7 @@
       document.body.style.overflow = '';
     }
     function openFlightsModal() {
+      if (typeof syncTripCardsFromDocs === 'function') syncTripCardsFromDocs();
       if (flightCopyTimer) { clearTimeout(flightCopyTimer); flightCopyTimer = null; }
       document.querySelectorAll('[data-copy-ref]').forEach((el) => { el.textContent = 'Copy'; });
       document.getElementById('flightsModal')?.classList.remove('hidden');
@@ -5578,7 +5580,146 @@
       return { Flights: '✈️', Hotels: '🏨', Tickets: '🎟️', Dining: '🍽️', Insurance: '🛡️', IDs: '🛂' }[cat] || '📄';
     }
 
+    function escapeHtmlInline(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function syncTripCardsFromDocs() {
+      if (!Array.isArray(docsState)) return;
+      const docText = (d) => `${d.name || ''} ${d.notes || ''} ${d.ref || ''} ${d.fileName || ''}`.toLowerCase();
+
+      // 1) Domestic Flight · DAD -> HAN
+      const domCard = document.getElementById('domesticFlightCard');
+      if (domCard) {
+        const domDoc = docsState.find((d) => {
+          if (d.category !== 'Flights') return false;
+          const t = docText(d);
+          if (/(5j\s*745|z2\s*824|gf9gyi|sylzwv|mnl|manila)/.test(t)) return false;
+          return (
+            (/dad/.test(t) && /han/.test(t)) ||
+            (t.includes('da nang') && t.includes('hanoi')) ||
+            t.includes('domestic')
+          );
+        });
+        if (domDoc) {
+          const isConfirmed = (domDoc.status || 'Confirmed') === 'Confirmed';
+          domCard.className = 'rounded-[20px] border border-bdr/80 bg-canvas/60 p-4 space-y-2.5';
+          const badgeCls = isConfirmed
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'bg-highlight text-onHighlight';
+          const safeName = escapeHtmlInline(domDoc.name || 'Domestic Flight · DAD → HAN');
+          const safeNotes = escapeHtmlInline(domDoc.notes || 'Da Nang (DAD) to Hanoi (HAN) · Wed, Jan 27, 2027');
+          const safeRef = domDoc.ref ? escapeHtmlInline(domDoc.ref) : '';
+          domCard.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-tealPrimary text-onPrimary font-black text-xs flex items-center justify-center shrink-0">VN</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-charcoal truncate">${safeName}</p>
+                  <p class="text-[11px] text-slateMuted font-medium">Wed, Jan 27, 2027 · DAD → HAN</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full ${badgeCls} text-[10px] font-bold shrink-0">${escapeHtmlInline(domDoc.status || 'Confirmed')}</span>
+            </div>
+            ${safeRef ? `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-bdr">
+              <div class="min-w-0">
+                <p class="text-[9.5px] font-bold uppercase tracking-wider text-slateMuted">Booking Ref / PNR</p>
+                <p class="text-xs font-extrabold text-charcoal tracking-wide truncate">${safeRef}</p>
+              </div>
+              <button type="button" onclick="copyFlightRef('${safeRef.replace(/'/g, "\\'")}', this)" data-copy-ref="${safeRef}" class="px-2.5 py-1 rounded-lg bg-soft text-tealPrimary text-[10.5px] font-bold hover:opacity-90 transition shrink-0">Copy</button>
+            </div>` : ''}
+            <p class="text-[11px] text-slateMuted font-medium leading-relaxed">${safeNotes}</p>
+            ${domDoc.fileName ? `
+            <button type="button" onclick="closeFlightsModal(); previewDocFile('${escapeHtmlInline(domDoc.id)}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary hover:underline">
+              View Confirmation →
+            </button>` : ''}`;
+        } else {
+          domCard.className = 'rounded-[20px] border border-dashed border-sageSoft bg-sageLight/40 p-4 space-y-2';
+          domCard.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-tealPrimary text-onPrimary font-black text-xs flex items-center justify-center shrink-0">VN</div>
+                <div>
+                  <p class="text-xs font-extrabold text-charcoal">Domestic Flight · DAD → HAN</p>
+                  <p class="text-[11px] text-slateMuted font-medium">Wed, Jan 27, 2027 · Midday flight</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-highlight text-onHighlight text-[10px] font-bold shrink-0">Ticket Pending</span>
+            </div>
+            <p class="text-[11px] text-slateMuted font-medium leading-relaxed">
+              Da Nang (DAD) to Hanoi (HAN) · ~1h 25m flight. Attach or update details once booked.
+            </p>`;
+        }
+      }
+
+      // Helper for Stay cards
+      const updateStayCard = (elId, dateLabel, dateBadgeCls, defaultName, defaultSub, defaultQuery, matcher) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const doc = docsState.find((d) => d.category === 'Hotels' && matcher(docText(d)));
+        if (doc) {
+          const isConfirmed = (doc.status || 'Confirmed') === 'Confirmed';
+          const statusBadge = isConfirmed
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">${escapeHtmlInline(doc.status || 'Confirmed')}</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-highlight text-onHighlight shrink-0">${escapeHtmlInline(doc.status || 'Pending')}</span>`;
+          const subParts = [];
+          if (doc.notes) subParts.push(doc.notes);
+          if (doc.ref) subParts.push(`Ref: ${doc.ref}`);
+          const subText = escapeHtmlInline(subParts.join(' · ') || defaultSub);
+          const mapsUrl = doc.url && /^https?:\/\//i.test(doc.url)
+            ? doc.url
+            : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((doc.name || defaultName) + ' ' + (elId === 'stayDaNangBody' ? 'Da Nang Vietnam' : 'Hanoi Vietnam'))}`;
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${dateBadgeCls}">${dateLabel}</span>
+              ${statusBadge}
+            </div>
+            <h4 class="text-sm font-extrabold text-charcoal mt-1 truncate">${escapeHtmlInline(doc.name || defaultName)}</h4>
+            <p class="text-xs text-slateMuted font-medium leading-snug">${subText}</p>
+            <div class="flex flex-wrap items-center gap-3 mt-1.5">
+              <a href="${escapeHtmlInline(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary hover:underline">Open in Maps →</a>
+              ${doc.fileName ? `<button type="button" onclick="closeAccomsModal(); previewDocFile('${escapeHtmlInline(doc.id)}')" class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary hover:underline">View Confirmation →</button>` : ''}
+            </div>`;
+        } else {
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${dateBadgeCls}">${dateLabel}</span>
+            </div>
+            <h4 class="text-sm font-extrabold text-charcoal mt-1 truncate">${defaultName}</h4>
+            <p class="text-xs text-slateMuted font-medium leading-snug">${defaultSub}</p>
+            <a href="${defaultQuery}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-tealPrimary mt-1.5 hover:underline">Open in Maps →</a>`;
+        }
+      };
+
+      updateStayCard(
+        'stayDaNangBody',
+        'Jan 23 – 27',
+        'bg-sandLight text-charcoal',
+        'Beachfront Hotel',
+        'Near My Khe Beach, Da Nang',
+        'https://www.google.com/maps/search/?api=1&query=My+Khe+Beach+Da+Nang+Vietnam',
+        (t) => t.includes('da nang') || t.includes('danang') || t.includes('my khe')
+      );
+
+      updateStayCard(
+        'stayHanoiBody',
+        'Jan 27 – Feb 1',
+        'bg-sageLight text-tealPrimary',
+        'Old Quarter Base',
+        'Near Alisa Hotel & Spa · 7 P. Hàng Vôi, Hoàn Kiếm',
+        'https://www.google.com/maps/search/?api=1&query=Alisa+Hotel+%26+Spa+7+Hang+Voi+Hanoi',
+        (t) => t.includes('hanoi') || t.includes('old quarter') || t.includes('hoan kiem') || t.includes('alisa')
+      );
+    }
+
     function renderDocs() {
+      syncTripCardsFromDocs();
       const pills = document.getElementById('docFilterPills');
       const sum = document.getElementById('docSummaryBar');
       const list = document.getElementById('docsList');
