@@ -595,6 +595,64 @@
       max-height: 0;
       margin-top: 0;
     }
+    /* Pull-down-to-sync floating Liquid Glass indicator */
+    @keyframes ptrSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #pullSyncIndicator {
+      position: fixed;
+      top: max(12px, calc(env(safe-area-inset-top, 0px) + 6px));
+      left: 50%;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.92) 0%,
+        rgb(var(--soft-rgb) / 0.85) 100%
+      );
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow:
+        0 10px 24px rgb(var(--text-rgb) / 0.14),
+        0 2px 6px rgb(var(--text-rgb) / 0.08),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95);
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, -64px, 0) scale(0.75);
+      will-change: transform, opacity;
+      transition: color 180ms ease;
+    }
+    html.dark #pullSyncIndicator {
+      background: linear-gradient(
+        180deg,
+        rgba(38, 49, 46, 0.9) 0%,
+        rgba(24, 31, 29, 0.85) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+    }
+    #pullSyncIndicator.is-ready {
+      color: var(--primary);
+    }
+    #pullSyncIndicator.is-syncing {
+      color: var(--primary);
+    }
+    #pullSyncIndicator.is-syncing svg {
+      animation: ptrSpin 0.78s linear infinite;
+    }
+
     /* Invisible top tap-to-scroll-up zone (restores tap-top behavior with multi-panel scroll) */
     #topScrollZone {
       position: fixed;
@@ -1240,6 +1298,14 @@
 
       </div>
     </main>
+
+    <!-- Pull-down-to-sync floating rounded arrow indicator -->
+    <div id="pullSyncIndicator" aria-hidden="true">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+        <path d="M21 3v6h-6" />
+      </svg>
+    </div>
 
     <!-- Tap top edge to smoothly scroll active tab back to top -->
     <button
@@ -7208,12 +7274,267 @@
       });
     }
 
+    /* --- Pull-down-to-sync with spinning rounded arrow --- */
+    async function syncLatestTripData() {
+      // Ensure Firebase connection is active
+      if (!fbConnected) {
+        const savedCfgRaw = localStorage.getItem(FB_CFG_STORAGE_KEY);
+        const cfg = (savedCfgRaw && parseFirebaseConfig(savedCfgRaw)) || DEFAULT_FIREBASE_CONFIG;
+        const room = (localStorage.getItem(FB_ROOM_STORAGE_KEY) || 'vietnam-2027').trim() || 'vietnam-2027';
+        if (cfg) await initFirebase(cfg, room, false);
+      }
+
+      const tasks = [];
+      if (fbConnected && fbDb) {
+        const tripRef = fbDb.collection('trips').doc(getFbRoom());
+        tasks.push((async () => {
+          const snap = await tripRef.collection('state').doc('itinerary').get();
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && Array.isArray(data.days) && data.days.length > 0) {
+              if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined') {
+                lastLocalItineraryAt = Math.max(lastLocalItineraryAt, data.updatedAt);
+              }
+              fbApplyingRemote = true;
+              itineraryDays = data.days.map((d) => ({ ...d, photo: typeof resolveDayPhoto === 'function' ? resolveDayPhoto(d) : d.photo }));
+              localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
+              if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
+              if (typeof renderDayFilterPills === 'function') renderDayFilterPills();
+              if (typeof renderItinerary === 'function') renderItinerary();
+              fbApplyingRemote = false;
+            }
+          }
+        })().catch((err) => console.warn('Pull sync itinerary:', err)));
+
+        tasks.push((async () => {
+          const snap = await tripRef.collection('state').doc('favorites').get();
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && Array.isArray(data.ids)) {
+              fbApplyingRemote = true;
+              favorites = data.ids;
+              localStorage.setItem('wander_vn2027_favs', JSON.stringify(favorites));
+              if (typeof updateSavedUI === 'function') updateSavedUI();
+              if (typeof renderExploreGrid === 'function') renderExploreGrid();
+              fbApplyingRemote = false;
+            }
+          }
+        })().catch((err) => console.warn('Pull sync favorites:', err)));
+
+        tasks.push((async () => {
+          const snap = await tripRef.collection('state').doc('deleted').get();
+          if (snap.exists) {
+            const data = snap.data();
+            if (data && Array.isArray(data.items)) {
+              fbApplyingRemote = true;
+              deletedActivities = data.items;
+              if (typeof DELETED_STORAGE_KEY !== 'undefined') {
+                localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedActivities));
+              }
+              if (typeof updateDeletedBadgeUI === 'function') updateDeletedBadgeUI();
+              if (typeof renderDeletedActivitiesList === 'function') renderDeletedActivitiesList();
+              fbApplyingRemote = false;
+            }
+          }
+        })().catch((err) => console.warn('Pull sync deleted:', err)));
+
+        tasks.push((async () => {
+          const snap = await tripRef.collection('docs').get();
+          if (!snap.empty) {
+            const remoteDocs = [];
+            snap.forEach((d) => remoteDocs.push(d.data()));
+            if (remoteDocs.length > 0) {
+              fbApplyingRemote = true;
+              docsState = remoteDocs;
+              localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(docsState));
+              if (typeof renderDocs === 'function') renderDocs();
+              fbApplyingRemote = false;
+            }
+          }
+        })().catch((err) => console.warn('Pull sync docs:', err)));
+      }
+
+      if (typeof refreshLiveWeather === 'function') {
+        tasks.push(Promise.resolve(refreshLiveWeather(false)).catch(() => {}));
+      }
+
+      await Promise.allSettled(tasks);
+    }
+
+    function initPullToSync() {
+      const indicator = document.getElementById('pullSyncIndicator');
+      if (!indicator) return;
+      const svg = indicator.querySelector('svg');
+      const THRESHOLD = 68;
+      const MAX_PULL = 110;
+      const IGNORE_RE = 'input, textarea, select, [type="range"], [data-drag-handle="1"], .modal-sheet, .modal-backdrop';
+
+      let state = null;
+      let isSyncing = false;
+      let buzzed = false;
+
+      function isAnyModalOpen() {
+        return ['detailModal', 'activityModal', 'flightsModal', 'docModal', 'filePreviewModal', 'settingsModal', 'accomsModal', 'deletedModal']
+          .some((id) => {
+            const m = document.getElementById(id);
+            return m && !m.classList.contains('hidden');
+          });
+      }
+
+      let activePanel = null;
+
+      function hideIndicator(panelRef) {
+        const pEl = panelRef || activePanel;
+        indicator.classList.remove('is-ready', 'is-syncing');
+        indicator.style.transition = 'transform 380ms cubic-bezier(0.22, 1.08, 0.36, 1), opacity 240ms ease, color 180ms ease';
+        indicator.style.transform = 'translate3d(-50%, -64px, 0) scale(0.75)';
+        indicator.style.opacity = '0';
+        if (pEl) {
+          pEl.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+          pEl.style.transform = 'translate3d(0, 0, 0)';
+          setTimeout(() => {
+            if (!isSyncing && (!state || state.panel !== pEl)) {
+              pEl.style.transition = '';
+              pEl.style.transform = '';
+              pEl.style.willChange = '';
+            }
+          }, 440);
+        }
+        activePanel = null;
+        if (svg) {
+          svg.style.transition = 'transform 260ms ease';
+          svg.style.transform = 'rotate(0deg)';
+        }
+      }
+
+      document.addEventListener('touchstart', (e) => {
+        if (isSyncing || e.touches.length !== 1 || isAnyModalOpen()) return;
+        if (e.target.closest(IGNORE_RE)) return;
+        const panel = document.getElementById(`tab-${activeTab || 'home'}`);
+        if (!panel || !panel.contains(e.target) || panel.scrollTop > 1) return;
+        const t = e.touches[0];
+        state = {
+          panel,
+          startX: t.clientX,
+          startY: t.clientY,
+          pull: 0,
+          engaged: false,
+          rejected: false,
+          rafId: null,
+        };
+        buzzed = false;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!state || state.rejected || isSyncing) return;
+        if (e.touches.length !== 1) {
+          state = null;
+          hideIndicator();
+          return;
+        }
+        const t = e.touches[0];
+        const dx = t.clientX - state.startX;
+        const dy = t.clientY - state.startY;
+
+        if (!state.engaged) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (dy <= 0 || Math.abs(dx) > Math.abs(dy) * 0.85 || state.panel.scrollTop > 1) {
+            state.rejected = true;
+            return;
+          }
+          state.engaged = true;
+          activePanel = state.panel;
+          state.panel.style.willChange = 'transform';
+          state.panel.style.transition = 'none';
+          indicator.style.transition = 'color 160ms ease';
+          if (svg) svg.style.transition = 'none';
+        }
+
+        e.preventDefault();
+        // Native iOS-style exponential rubber-band curve (no hard stop/wall)
+        const damped = dy <= 0 ? 0 : MAX_PULL * (1 - Math.exp(-dy / 165));
+        state.pull = damped;
+
+        if (!state.rafId) {
+          state.rafId = requestAnimationFrame(() => {
+            if (!state) return;
+            state.rafId = null;
+            const p = state.pull;
+            const ratio = Math.max(0, Math.min(1, p / THRESHOLD));
+            const y = -64 + (p * 0.95);
+            const scale = 0.75 + ratio * 0.25;
+            const pageOffset = p * 0.72;
+            state.panel.style.transform = `translate3d(0, ${pageOffset.toFixed(1)}px, 0)`;
+            indicator.style.opacity = String(Math.min(1, ratio * 1.15).toFixed(3));
+            indicator.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+            if (svg) svg.style.transform = `rotate(${(p * 3.4).toFixed(1)}deg)`;
+            const ready = p >= THRESHOLD;
+            indicator.classList.toggle('is-ready', ready);
+            if (ready && !buzzed) {
+              buzzed = true;
+              if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+            } else if (!ready && buzzed) {
+              buzzed = false;
+            }
+          });
+        }
+      }, { passive: false });
+
+      async function onTouchEnd() {
+        if (!state) return;
+        const st = state;
+        state = null;
+        if (st.rafId) cancelAnimationFrame(st.rafId);
+        if (!st.engaged) return;
+
+        if (st.pull >= THRESHOLD && !isSyncing) {
+          isSyncing = true;
+          indicator.classList.remove('is-ready');
+          indicator.classList.add('is-syncing');
+          indicator.style.transition = 'transform 280ms cubic-bezier(0.22, 1.12, 0.36, 1), opacity 200ms ease, color 180ms ease';
+          indicator.style.opacity = '1';
+          indicator.style.transform = 'translate3d(-50%, 10px, 0) scale(1)';
+          st.panel.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+          st.panel.style.transform = 'translate3d(0, 54px, 0)';
+          if (svg) {
+            svg.style.transition = '';
+            svg.style.transform = '';
+          }
+
+          const startTs = Date.now();
+          await syncLatestTripData();
+          // Keep spinning briefly so the gesture always feels crisp and responsive
+          const elapsed = Date.now() - startTs;
+          if (elapsed < 650) {
+            await new Promise((r) => setTimeout(r, 650 - elapsed));
+          }
+          if (typeof showDocToast === 'function') {
+            showDocToast(fbConnected ? 'Trip synced!' : 'Offline — showing saved trip data.');
+          }
+          isSyncing = false;
+          hideIndicator(st.panel);
+        } else {
+          hideIndicator(st.panel);
+        }
+      }
+
+      document.addEventListener('touchend', onTouchEnd, { passive: true });
+      document.addEventListener('touchcancel', () => {
+        if (state) {
+          if (state.rafId) cancelAnimationFrame(state.rafId);
+          state = null;
+          if (!isSyncing) hideIndicator();
+        }
+      }, { passive: true });
+    }
+
     // Boot saved theme & Firebase config on load
     (function bootSettingsAndSync() {
       applyTheme(getThemePreference());
       initModalSwipeDismiss();
       initTopScrollZone();
       initLiveWeather();
+      initPullToSync();
       if (typeof getSmartDefaultDayLabel === 'function' && typeof selectDayFilter === 'function') {
         const startDay = getSmartDefaultDayLabel();
         if (activeDayFilter !== startDay) selectDayFilter(startDay);
