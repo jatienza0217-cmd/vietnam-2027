@@ -900,7 +900,7 @@
               aria-label="Live location weather, tap to refresh"
               class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface/85 border border-bdr shadow-sm text-[11.5px] font-semibold text-charcoal hover:bg-soft active:scale-95 transition"
             >
-              <span id="liveWeatherIcon" class="text-[13px] leading-none" aria-hidden="true">⛅</span>
+              <span id="liveWeatherIcon" class="inline-flex items-center text-tealPrimary" aria-hidden="true"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><path d="M15.95 10.5A4 4 0 0 0 9.5 7.2"/><path d="M7 18a4 4 0 0 1-.8-7.92A5.5 5.5 0 0 1 16.9 11h.6a3.5 3.5 0 0 1 0 7H7Z"/></svg></span>
               <span id="liveWeatherTemp" class="font-extrabold tabular-nums">—°C</span>
               <span class="text-slateMuted">·</span>
               <span id="liveWeatherCity" class="truncate max-w-[150px] text-slateMuted">Locating…</span>
@@ -985,7 +985,7 @@
         <!-- Quick Trip Summary Stat Tiles -->
         <div class="grid grid-cols-3 gap-3">
           <div onclick="openFlightsModal()" class="bg-surface rounded-2xl p-3.5 shadow-wander border border-bdr cursor-pointer hover:shadow-wanderHover transition active:scale-[0.97] text-center">
-            <div class="w-9 h-9 mx-auto rounded-xl bg-sageLight text-tealPrimary flex items-center justify-center mb-2">
+            <div class="w-9 h-9 mx-auto rounded-xl bg-tealPrimary/10 text-tealPrimary flex items-center justify-center mb-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
@@ -995,7 +995,7 @@
           </div>
 
           <div onclick="openAccomsModal()" class="bg-surface rounded-2xl p-3.5 shadow-wander border border-bdr cursor-pointer hover:shadow-wanderHover transition text-center">
-            <div class="w-9 h-9 mx-auto rounded-xl bg-sandLight text-charcoal flex items-center justify-center mb-2">
+            <div class="w-9 h-9 mx-auto rounded-xl bg-tealPrimary/10 text-tealPrimary flex items-center justify-center mb-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6" />
               </svg>
@@ -3760,7 +3760,7 @@
             >
               <span class="text-[10px] font-bold uppercase tracking-wide ${active ? 'text-white/80' : 'text-slateMuted'}">${d.dow}</span>
               <span class="text-xl font-extrabold leading-tight my-0.5">${d.dayNum}</span>
-              <span class="text-xs leading-none" title="${d.weatherLabel}">${d.weatherIcon}</span>
+              <span class="inline-flex items-center justify-center opacity-85" title="${d.weatherLabel}">${weatherEmojiToIcon(d.weatherIcon, "w-3.5 h-3.5")}</span>
             </button>
           `;
         })
@@ -3801,26 +3801,50 @@
       renderItinerary();
     }
 
+    function uiOutlineIcon(d, sizeCls = 'w-5 h-5') {
+      return `<svg class="${sizeCls} shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+    }
+
+    function weatherEmojiToIcon(emojiStr, sizeCls = 'w-3.5 h-3.5') {
+      const s = String(emojiStr || '');
+      if (s.includes('🌧') || s.includes('🌦')) {
+        return uiOutlineIcon('<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v2M12 18v3M16 19v2"/>', sizeCls);
+      }
+      if (s.includes('🌨')) {
+        return uiOutlineIcon('<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 20h.01M12 21h.01M16 20h.01"/>', sizeCls);
+      }
+      if (s.includes('🌤') || s.includes('⛅')) {
+        return uiOutlineIcon('<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><path d="M15.95 10.5A4 4 0 0 0 9.5 7.2"/><path d="M7 18a4 4 0 0 1-.8-7.92A5.5 5.5 0 0 1 16.9 11h.6a3.5 3.5 0 0 1 0 7H7Z"/>', sizeCls);
+      }
+      if (s.includes('☁')) {
+        return uiOutlineIcon('<path d="M7 18a4 4 0 0 1-.8-7.92A5.5 5.5 0 0 1 16.9 11h.6a3.5 3.5 0 0 1 0 7H7Z"/>', sizeCls);
+      }
+      if (s.includes('🌙')) {
+        return uiOutlineIcon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>', sizeCls);
+      }
+      return uiOutlineIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>', sizeCls);
+    }
+
     function categoryVisual(cat) {
       switch (cat) {
         case 'Flight':
-          return { icon: '✈️', bg: 'bg-sky-50 text-sky-600' };
+          return { icon: uiOutlineIcon('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'), bg: 'bg-sky-50 text-sky-600' };
         case 'Food':
-          return { icon: '🍜', bg: 'bg-amber-50 text-amber-600' };
+          return { icon: uiOutlineIcon('<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>'), bg: 'bg-amber-50 text-amber-600' };
         case 'Cafe':
-          return { icon: '☕', bg: 'bg-orange-50 text-orange-700' };
+          return { icon: uiOutlineIcon('<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/>'), bg: 'bg-orange-50 text-orange-700' };
         case 'Hotel':
-          return { icon: '🏨', bg: 'bg-tealPrimary/10 text-tealPrimary' };
+          return { icon: uiOutlineIcon('<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>'), bg: 'bg-tealPrimary/10 text-tealPrimary' };
         case 'Shopping':
-          return { icon: '🛍️', bg: 'bg-rose-50 text-rose-500' };
+          return { icon: uiOutlineIcon('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'), bg: 'bg-rose-50 text-rose-500' };
         case 'Tour':
-          return { icon: '✨', bg: 'bg-sageLight text-tealPrimary' };
+          return { icon: uiOutlineIcon('<circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>'), bg: 'bg-sageLight text-tealPrimary' };
         case 'Chill':
-          return { icon: '🌿', bg: 'bg-emerald-50 text-emerald-600' };
+          return { icon: uiOutlineIcon('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'), bg: 'bg-emerald-50 text-emerald-600' };
         case 'Nightlife':
-          return { icon: '🎵', bg: 'bg-indigo-50 text-indigo-600' };
+          return { icon: uiOutlineIcon('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'), bg: 'bg-indigo-50 text-indigo-600' };
         default:
-          return { icon: '📍', bg: 'bg-soft text-charcoal' };
+          return { icon: uiOutlineIcon('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'), bg: 'bg-soft text-charcoal' };
       }
     }
 
@@ -3846,7 +3870,7 @@
                 ${dayObj.day} · ${dayObj.date}
               </span>
               <h2 class="text-xl md:text-2xl font-extrabold leading-tight truncate">${dayObj.title}</h2>
-              <p class="text-xs font-medium text-white/85 mt-0.5">${dayObj.city} · ${dayObj.weatherIcon} ${dayObj.weatherLabel}</p>
+              <p class="text-xs font-medium text-white/85 mt-0.5 inline-flex items-center gap-1">${dayObj.city} · ${weatherEmojiToIcon(dayObj.weatherIcon, "w-3.5 h-3.5")} ${dayObj.weatherLabel}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button
@@ -7626,7 +7650,7 @@
       const tempEl = document.getElementById('liveWeatherTemp');
       const cityEl = document.getElementById('liveWeatherCity');
       const pinEl = document.getElementById('liveWeatherPin');
-      if (iconEl) iconEl.textContent = data.icon || '🌤️';
+      if (iconEl) iconEl.innerHTML = typeof weatherEmojiToIcon === 'function' ? weatherEmojiToIcon(data.icon || '🌤️', 'w-3.5 h-3.5') : (data.icon || '🌤️');
       if (tempEl) tempEl.textContent = (typeof data.temp === 'number' ? Math.round(data.temp) : '—') + '°C';
       if (cityEl) cityEl.textContent = data.city || 'Weather';
       if (pinEl) pinEl.classList.toggle('hidden', !data.isGps);
