@@ -2,7 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="themeColorMeta" content="#FBF6EC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('wander_vn2027_theme');
+        var sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var isDark = pref === 'dark' || (pref !== 'light' && sysDark);
+        if (isDark) document.documentElement.classList.add('dark');
+        var meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', isDark ? '#141A18' : '#FBF6EC');
+      } catch (e) {}
+    })();
+  </script>
   <title>Vietnam 2027</title>
 
   <!-- Google Fonts: Plus Jakarta Sans -->
@@ -119,6 +135,7 @@
     html, body {
       margin: 0;
       padding: 0;
+      overscroll-behavior-x: none;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--text);
@@ -149,7 +166,44 @@
       animation: fadeIn 0.2s ease-out;
     }
     .modal-sheet {
-      animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: sheetUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+      position: relative;
+      will-change: transform;
+      overscroll-behavior-y: contain;
+    }
+    .modal-backdrop {
+      will-change: opacity;
+    }
+    .modal-sheet-grabber {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 4.5px;
+      border-radius: 9999px;
+      background: rgba(var(--text-rgb, 34, 48, 46), 0.2);
+      z-index: 30;
+      pointer-events: none;
+      transition: background-color 180ms ease, width 180ms ease;
+    }
+    .modal-sheet-grabber--photo {
+      top: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    }
+    .modal-sheet.is-dragging-dismiss .modal-sheet-grabber {
+      width: 46px;
+      background: rgba(var(--text-rgb, 34, 48, 46), 0.34);
+    }
+    .modal-sheet.is-dragging-dismiss .modal-sheet-grabber--photo {
+      width: 46px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+    @media (min-width: 768px) {
+      .modal-sheet-grabber {
+        display: none;
+      }
     }
 
     @keyframes fadeIn {
@@ -157,8 +211,10 @@
       to { opacity: 1; }
     }
     @keyframes sheetUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      0% { transform: translate3d(0, 100%, 0); }
+      62% { transform: translate3d(0, -14px, 0); }
+      82% { transform: translate3d(0, 5px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
     }
 
     /* Drag, reorder & swipe-to-delete animations */
@@ -170,15 +226,15 @@
     .activity-swipe-bg {
       position: absolute;
       inset: 0;
-      background: var(--accent);
+      background: #C0392B;
       border-radius: 1rem;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       padding-right: 1.25rem;
-      color: var(--on-primary);
+      color: #FFFFFF;
       opacity: 0;
-      transition: opacity 0.18s ease, background-color 0.18s ease;
+      transition: opacity 0.16s ease, background-color 0.16s ease;
       pointer-events: none;
     }
     .activity-swipe-bg.is-visible {
@@ -189,21 +245,23 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.15rem;
-      transform: scale(0.85);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 0.2rem;
+      color: #FFFFFF;
+      transform: scale(0.72);
+      opacity: 0.4;
+      will-change: transform, opacity;
     }
     .activity-swipe-bg.is-armed {
-      filter: brightness(0.88);
-    }
-    .activity-swipe-bg.is-armed .trash-content {
-      transform: scale(1.12);
+      background: #9E2B20;
     }
     .activity-card-draggable {
-      touch-action: none;
+      touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.18s ease;
     }
     .activity-card-draggable.is-dragging {
       position: relative;
@@ -217,7 +275,8 @@
     }
     .activity-card-wrap {
       position: relative;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
     .activity-row-item.is-dragging-row {
       z-index: 50;
@@ -256,9 +315,44 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .page-enter-right { animation: pageEnterRight 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .page-enter-left { animation: pageEnterLeft 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .page-enter-gentle { animation: pageFadeGentle 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-right { animation: pageEnterRight 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-left { animation: pageEnterLeft 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-gentle { animation: pageFadeGentle 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #tabCarouselTrack {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      transform: translate3d(0%, 0, 0);
+    }
+    #tabCarouselTrack > .view-panel {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--bg);
+      overscroll-behavior-y: contain;
+      padding-top: max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+      padding-bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 7.5rem);
+      padding-left: max(1rem, env(safe-area-inset-left, 0px));
+      padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    }
+    @media (min-width: 768px) {
+      #tabCarouselTrack > .view-panel {
+        padding-left: 1.75rem;
+        padding-right: 1.75rem;
+      }
+    }
+    /* Safe-area clearance inside bottom-sheet modals (iPhone home indicator & Galaxy gesture bar) */
+    .modal-sheet {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #tabCarouselTrack > .view-panel .stagger-item {
+      animation: none !important;
+      opacity: 1 !important;
+    }
 
     @keyframes listItemIn {
       from { opacity: 0; transform: translateY(8px) scale(0.985); }
@@ -270,12 +364,14 @@
     }
 
     @keyframes modalPopIn {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      0% { opacity: 0; transform: scale(0.92) translate3d(0, 22px, 0); }
+      62% { opacity: 1; transform: scale(1.02) translate3d(0, -4px, 0); }
+      82% { opacity: 1; transform: scale(0.994) translate3d(0, 1px, 0); }
+      100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
     }
     @media (min-width: 768px) {
       .modal-sheet {
-        animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: modalPopIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
     }
 
@@ -301,23 +397,341 @@
       transform: scale(0.96);
     }
 
-    /* Floating bottom dock with sliding active pill thumb */
+    /* iOS Liquid Glass floating bottom dock (preserves current palette tint) */
     #bottomNavDock {
-      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - max(24px, env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px)));
+      max-width: 444px;
+      border-radius: 999px;
+      padding: 0;
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.68) 0%,
+        rgb(var(--soft-rgb) / 0.56) 100%
+      );
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow:
+        0 14px 36px rgb(var(--text-rgb) / 0.14),
+        0 2px 8px rgb(var(--text-rgb) / 0.08),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0.5px rgb(var(--text-rgb) / 0.06);
+      overflow: hidden;
+      transition:
+        opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 480ms ease,
+        border-color 480ms ease;
+    }
+    @media (min-width: 768px) {
+      #bottomNavDock {
+        max-width: 540px;
+      }
+    }
+    #bottomNavDock::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.04) 42%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    html.dark #bottomNavDock {
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.72) 0%,
+        rgb(var(--bg-rgb) / 0.58) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.48),
+        0 2px 10px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0.5px rgba(0, 0, 0, 0.32);
+    }
+    html.dark #bottomNavDock::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        rgba(255, 255, 255, 0.015) 42%,
+        transparent 100%
+      );
+    }
+    #bottomNavTrack {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2px;
+      padding: 5px;
     }
     #nav-pill-thumb {
       position: absolute;
-      top: 6px;
-      bottom: 6px;
-      left: 6px;
-      width: calc((100% - 12px) / 4);
-      border-radius: 1rem;
-      background: var(--soft);
-      box-shadow: 0 2px 10px rgb(var(--text-rgb) / 0.1);
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.92) 0%,
+        rgb(var(--soft-rgb) / 0.78) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 4px 14px rgb(var(--text-rgb) / 0.11),
+        0 1px 2px rgb(var(--text-rgb) / 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgb(var(--primary-rgb) / 0.08);
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       z-index: 0;
       will-change: transform;
+    }
+    html.dark #nav-pill-thumb {
+      background: linear-gradient(
+        180deg,
+        rgb(var(--primary-rgb) / 0.22) 0%,
+        rgb(var(--soft-rgb) / 0.62) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 1px rgb(var(--primary-rgb) / 0.12);
+    }
+    #bottomNavDock .nav-btn {
+      border-radius: 999px;
+      padding: 8px 4px;
+      transition:
+        color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #bottomNavDock .nav-btn svg {
+      transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), stroke-width 200ms ease;
+    }
+    #bottomNavDock .nav-btn.is-active svg {
+      transform: translateY(-0.5px) scale(1.06);
+      stroke-width: 2.35;
+    }
+    #bottomNavDock .nav-btn:active {
+      transform: scale(0.92);
+    }
+    #bottomNavTrack {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #nav-pill-thumb.is-scrubbing {
+      transition: box-shadow 180ms ease, filter 180ms ease !important;
+      box-shadow:
+        0 8px 22px rgb(var(--text-rgb) / 0.16),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 1px rgb(var(--primary-rgb) / 0.14);
+      filter: brightness(1.03);
+    }
+    html.dark #nav-pill-thumb.is-scrubbing {
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.48),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgb(var(--primary-rgb) / 0.18);
+    }
+    /* Compact floating dock when scrolling down — gradual, buttery transition */
+    #bottomNavDock {
+      opacity: 0.94;
+    }
+    #bottomNavDock:hover,
+    #bottomNavDock:active,
+    #bottomNavDock:focus-within {
+      opacity: 1;
+    }
+    #bottomNavDock.is-compact {
+      opacity: 0.62;
+      transform: translateX(-50%) translateY(5px) scale(0.88);
+      box-shadow:
+        0 8px 20px rgb(var(--text-rgb) / 0.1),
+        0 1px 4px rgb(var(--text-rgb) / 0.04),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.72);
+    }
+    #bottomNavDock.is-compact:hover,
+    #bottomNavDock.is-compact:active {
+      opacity: 1;
+    }
+    html.dark #bottomNavDock.is-compact {
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.16);
+    }
+    #bottomNavDock .nav-btn {
+      transition:
+        color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding 480ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #bottomNavDock .nav-btn span {
+      transition:
+        opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        max-height 480ms cubic-bezier(0.22, 1, 0.36, 1),
+        margin-top 480ms cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 18px;
+      overflow: hidden;
+    }
+    #bottomNavDock.is-compact .nav-btn {
+      padding: 6px 4px;
+    }
+    #bottomNavDock.is-compact .nav-btn span {
+      opacity: 0;
+      max-height: 0;
+      margin-top: 0;
+    }
+    /* Floating Liquid Glass Scroll-to-Bottom Button (above left edge of dock) */
+    #scrollToBottomBtn {
+      position: fixed;
+      left: max(14px, calc(50% - 222px));
+      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 76px);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.82) 0%,
+        rgb(var(--soft-rgb) / 0.72) 100%
+      );
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 10px 28px rgb(var(--text-rgb) / 0.14),
+        0 2px 6px rgb(var(--text-rgb) / 0.08),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0.5px rgb(var(--text-rgb) / 0.05);
+      z-index: 39;
+      opacity: 0.56;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition:
+        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+        bottom 540ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 240ms ease;
+    }
+    @media (min-width: 768px) {
+      #scrollToBottomBtn {
+        left: calc(50% - 270px);
+      }
+    }
+    html.dark #scrollToBottomBtn {
+      background: linear-gradient(
+        180deg,
+        rgb(var(--surface-rgb) / 0.82) 0%,
+        rgb(var(--bg-rgb) / 0.68) 100%
+      );
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.45),
+        0 2px 8px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.2);
+    }
+    #scrollToBottomBtn.dock-compact {
+      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 58px);
+    }
+    #scrollToBottomBtn.is-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.8);
+      pointer-events: none;
+    }
+    #scrollToBottomBtn:hover,
+    #scrollToBottomBtn:active {
+      opacity: 1;
+    }
+    #scrollToBottomBtn:active {
+      transform: scale(0.92);
+    }
+    /* Liquid Glass day-strip directional arrows */
+    .day-strip-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%) scale(1);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      background: linear-gradient(180deg, rgb(var(--surface-rgb) / 0.9) 0%, rgb(var(--soft-rgb) / 0.82) 100%);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 12px rgb(var(--text-rgb) / 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      z-index: 15;
+      opacity: 0.45;
+      transition: opacity 240ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .day-strip-arrow:hover,
+    .day-strip-arrow:active {
+      opacity: 1;
+    }
+    html.dark .day-strip-arrow {
+      background: linear-gradient(180deg, rgb(var(--surface-rgb) / 0.9) 0%, rgb(var(--bg-rgb) / 0.8) 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .day-strip-arrow.is-hidden {
+      opacity: 0;
+      transform: translateY(-50%) scale(0.75);
+      pointer-events: none;
+    }
+    /* Floating Undo Toast for deleted activities */
+    #activityUndoToast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 78px);
+      transform: translate(-50%, 16px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px 10px 16px;
+      max-width: calc(100% - 32px);
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #activityUndoToast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #nav-pill-thumb,
+      #bottomNavDock,
+      #bottomNavDock .nav-btn,
+      #bottomNavDock .nav-btn svg,
+      #bottomNavDock .nav-btn span {
+        transition-duration: 0.01ms !important;
+      }
     }
 
     /* Form elements follow palette tokens cleanly in both modes */
@@ -333,22 +747,56 @@
 
     /* Ensure readable white scrim over photos in both light and dark modes */
     .photo-scrim {
-      background: linear-gradient(to top, rgba(14, 22, 20, 0.86), rgba(14, 22, 20, 0.28), rgba(14, 22, 20, 0.18));
+      background: linear-gradient(to top, rgba(12, 18, 17, 0.88), rgba(12, 18, 17, 0.34), rgba(12, 18, 17, 0.18));
+    }
+    .photo-scrim-h {
+      background: linear-gradient(to right, rgba(12, 18, 17, 0.88), rgba(12, 18, 17, 0.56), rgba(12, 18, 17, 0.18));
+    }
+
+    .activity-drag-handle {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .activity-drag-handle:active {
+      cursor: grabbing;
+    }
+    .activity-card-draggable.is-drag-active {
+      touch-action: none;
+    }
+    @keyframes cardSettleBounce {
+      0% { transform: scale(1.04) translateY(-5px); }
+      45% { transform: scale(0.985) translateY(3px); }
+      75% { transform: scale(1.012) translateY(-1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes cardSiblingLock {
+      0% { transform: translateY(0) scale(0.99); }
+      45% { transform: translateY(2px) scale(1.008); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .card-settle-bounce {
+      animation: cardSettleBounce 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .card-sibling-lock {
+      animation: cardSiblingLock 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-soft">
 
   <!-- Main Responsive App Shell (Mobile-first showcase up to 768px/960px gracefully) -->
-  <div id="app" class="w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] min-h-screen bg-canvas relative flex flex-col shadow-2xl">
+  <div id="app" class="w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] h-[100dvh] bg-canvas relative flex flex-col shadow-2xl overflow-hidden">
 
-    <!-- Main Scrollable Viewport -->
-    <main id="mainContent" class="flex-1 overflow-y-auto pb-28 px-4 md:px-7 pt-5">
+    <!-- Main Viewport (4-wide GPU Filmstrip) -->
+    <main id="mainContent" class="relative flex-1 overflow-hidden">
+      <div id="tabCarouselTrack">
 
       <!-- ===================================== -->
       <!-- TAB 1: HOME                           -->
       <!-- ===================================== -->
-      <section id="tab-home" class="view-panel space-y-6">
+      <section id="tab-home" class="view-panel space-y-6 px-4 md:px-7 pt-5 pb-32">
 
         <!-- Greeting Header -->
         <header class="flex items-center justify-between pt-1">
@@ -611,7 +1059,7 @@
       <!-- ===================================== -->
       <!-- TAB 2: ITINERARY                      -->
       <!-- ===================================== -->
-      <section id="tab-itinerary" class="view-panel hidden space-y-5">
+      <section id="tab-itinerary" class="view-panel space-y-5 px-4 md:px-7 pt-5 pb-32">
 
         <header class="pt-1 flex items-center justify-between">
           <div>
@@ -621,9 +1069,33 @@
 
         </header>
 
-        <!-- Horizontal Day-Card Strip (Taiwan 2026 style) -->
-        <div id="dayFilterPills" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1 pt-0.5">
-          <!-- Populated dynamically by JS -->
+        <!-- Horizontal Day-Card Strip with Left/Right Arrows -->
+        <div class="relative">
+          <button
+            id="dayStripPrevBtn"
+            type="button"
+            aria-label="Scroll days left"
+            onclick="scrollDayStrip(-1)"
+            class="day-strip-arrow left-1 is-hidden no-press"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div id="dayFilterPills" class="flex gap-2.5 overflow-x-auto no-scrollbar py-2 px-2 -mx-1">
+            <!-- Populated dynamically by JS -->
+          </div>
+          <button
+            id="dayStripNextBtn"
+            type="button"
+            aria-label="Scroll days right"
+            onclick="scrollDayStrip(1)"
+            class="day-strip-arrow right-1 is-hidden no-press"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
 
         <!-- Selected Day Header Row with Action Buttons -->
@@ -641,7 +1113,7 @@
       <!-- ===================================== -->
       <!-- TAB 3: EXPLORE                        -->
       <!-- ===================================== -->
-      <section id="tab-explore" class="view-panel hidden space-y-4">
+      <section id="tab-explore" class="view-panel space-y-4 px-4 md:px-7 pt-5 pb-32">
 
         <header class="pt-1 flex items-center justify-between gap-2">
           <div>
@@ -710,7 +1182,7 @@
       <!-- ===================================== -->
       <!-- TAB 5: FILES & DOCUMENTS              -->
       <!-- ===================================== -->
-      <section id="tab-files" class="view-panel hidden space-y-4">
+      <section id="tab-files" class="view-panel space-y-4 px-4 md:px-7 pt-5 pb-32">
         <header class="pt-1 flex items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-extrabold text-charcoal tracking-tight">Files &amp; Docs</h1>
@@ -734,34 +1206,60 @@
         <div id="docsList" class="space-y-3"></div>
       </section>
 
+      </div>
     </main>
 
-    <!-- Bottom Navigation Bar (4 Tabs + Sliding Active Thumb) -->
-    <nav id="bottomNavDock" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-[780px] lg:max-w-[920px] bg-white/92 backdrop-blur-xl border-t border-bdr shadow-nav px-3 py-2 z-40">
-      <div id="bottomNavTrack" class="relative grid grid-cols-4 gap-1 p-1.5">
+    <!-- Floating Liquid Glass Scroll-to-Bottom Button -->
+    <button
+      id="scrollToBottomBtn"
+      type="button"
+      class="no-press is-hidden"
+      aria-label="Scroll to bottom"
+      onclick="scrollPageToBottom()"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+
+    <!-- Floating Undo Toast for Deleted Activities -->
+    <div id="activityUndoToast" role="status" aria-live="polite">
+      <span id="activityUndoLabel" class="truncate max-w-[190px]">Activity removed</span>
+      <button
+        type="button"
+        onclick="undoLastDeletedActivity()"
+        class="shrink-0 px-3 py-1 rounded-full bg-tealPrimary text-onPrimary text-[11px] font-extrabold hover:opacity-90 transition"
+      >
+        Undo
+      </button>
+    </div>
+
+    <!-- Bottom Navigation Bar (iOS Liquid Glass Floating Dock) -->
+    <nav id="bottomNavDock" class="z-40">
+      <div id="bottomNavTrack">
         <div id="nav-pill-thumb" aria-hidden="true"></div>
-        <button data-tab="home" onclick="switchTab('home')" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-tealPrimary">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn is-active no-press relative z-10 flex flex-col items-center justify-center text-tealPrimary">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
           </svg>
           <span class="text-[11px] font-bold mt-1">Home</span>
         </button>
 
-        <button data-tab="itinerary" onclick="openActiveHeroSlideDay()" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+        <button data-tab="itinerary" onclick="openActiveHeroSlideDay()" class="nav-btn no-press relative z-10 flex flex-col items-center justify-center text-slateMuted">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span class="text-[11px] font-semibold mt-1">Itinerary</span>
         </button>
 
-        <button data-tab="explore" onclick="switchTab('explore')" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+        <button data-tab="explore" onclick="switchTab('explore')" class="nav-btn no-press relative z-10 flex flex-col items-center justify-center text-slateMuted">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm3.5-12.5l-2 5-5 2 2-5 5-2z" />
           </svg>
           <span class="text-[11px] font-semibold mt-1">Explore</span>
         </button>
 
-        <button data-tab="files" onclick="switchTab('files')" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slateMuted">
+        <button data-tab="files" onclick="switchTab('files')" class="nav-btn no-press relative z-10 flex flex-col items-center justify-center text-slateMuted">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5M9 13h6M9 17h4" />
@@ -1205,17 +1703,29 @@
     </div>
 
     <!-- Inline File Preview Modal -->
-    <div id="filePreviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="modal-backdrop absolute inset-0 bg-tealDark/70 backdrop-blur-sm" onclick="closeFilePreview()"></div>
-      <div class="modal-sheet relative z-10 w-full max-w-2xl bg-surface rounded-[24px] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
-        <div class="px-4 py-3 border-b border-bdr flex items-center justify-between gap-2">
-          <p id="filePreviewTitle" class="text-sm font-extrabold text-charcoal truncate"></p>
+    <div id="filePreviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 md:p-4">
+      <div class="modal-backdrop absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="closeFilePreview()"></div>
+      <div class="modal-sheet relative z-10 w-full max-w-4xl bg-surface rounded-[24px] overflow-hidden shadow-2xl h-[92vh] max-h-[92vh] flex flex-col">
+        <div class="px-4 py-3 border-b border-bdr flex items-center justify-between gap-2 shrink-0">
+          <div class="min-w-0">
+            <p id="filePreviewTitle" class="text-sm font-extrabold text-charcoal truncate"></p>
+            <p id="filePreviewMeta" class="text-[10.5px] font-semibold text-slateMuted"></p>
+          </div>
           <div class="flex items-center gap-2 shrink-0">
-            <a id="filePreviewDownload" href="#" download class="px-3 py-1.5 rounded-xl bg-sageLight text-tealPrimary text-xs font-bold">Download</a>
-            <button onclick="closeFilePreview()" class="w-8 h-8 rounded-full bg-canvas text-slateMuted hover:text-charcoal flex items-center justify-center font-bold">✕</button>
+            <a id="filePreviewDownload" href="#" download onclick="return downloadCurrentPreviewFile(event)" class="px-3 py-1.5 rounded-xl bg-soft text-tealPrimary text-xs font-bold hover:opacity-90 active:scale-95 transition">Download</a>
+            <button onclick="closeFilePreview()" aria-label="Close preview" class="w-8 h-8 rounded-full bg-soft text-slateMuted hover:text-charcoal flex items-center justify-center font-bold">✕</button>
           </div>
         </div>
-        <div id="filePreviewBody" class="p-3 overflow-auto bg-canvas flex items-center justify-center min-h-[260px]"></div>
+        <!-- Zoom Toolbar -->
+        <div class="px-4 py-2 border-b border-bdr bg-canvas flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="adjustPreviewZoom(-0.25)" aria-label="Zoom out" class="w-8 h-8 rounded-lg bg-surface border border-bdr text-charcoal font-extrabold text-sm hover:bg-soft transition">−</button>
+            <button type="button" onclick="resetPreviewZoom()" id="previewZoomLabel" class="px-2.5 h-8 rounded-lg bg-surface border border-bdr text-charcoal font-bold text-xs min-w-[54px] hover:bg-soft transition">100%</button>
+            <button type="button" onclick="adjustPreviewZoom(0.25)" aria-label="Zoom in" class="w-8 h-8 rounded-lg bg-surface border border-bdr text-charcoal font-extrabold text-sm hover:bg-soft transition">+</button>
+          </div>
+          <span id="previewPageInfo" class="text-[11px] font-bold text-slateMuted"></span>
+        </div>
+        <div id="filePreviewBody" class="p-3 md:p-4 overflow-auto bg-canvas flex-1 flex flex-col items-center gap-3"></div>
       </div>
     </div>
 
@@ -1633,7 +2143,7 @@
         weatherIcon: '🌤️',
         weatherLabel: '24°C',
         title: 'Da Nang Chill',
-        photo: PHOTOS.cafeAesthetic,
+        photo: PHOTOS.danang,
         items: [
           {
             id: 'd4-1',
@@ -2811,6 +3321,25 @@
       });
     }
 
+    function resolveDayPhoto(d) {
+      if (!d) return PHOTOS.hanoi;
+      const key = (d.day || '').trim();
+      const title = (d.title || '').toLowerCase();
+      if (key === 'Day 1' || title.includes('da nang arrival')) return PHOTOS.danang;
+      if (key === 'Day 2' || title.includes('ba na hills')) return PHOTOS.banahills;
+      if (key === 'Day 3' || title.includes('hoi an')) return PHOTOS.hoian;
+      if (key === 'Day 4' || title.includes('da nang chill')) return PHOTOS.danang;
+      if (key === 'Day 5' || title.includes('hanoi arrival')) return PHOTOS.hanoi;
+      if (key === 'Day 6' || title.includes('hanoi landmarks') || title.includes('mausoleum')) return PHOTOS.hcmMausoleum;
+      if (key === 'Day 7' || title.includes('incense village')) return PHOTOS.incense;
+      if (key === 'Day 8' || title.includes('ha long')) return PHOTOS.halong;
+      if (key === 'Day 9' || title.includes('shopping') || title.includes('west lake')) return PHOTOS.hanoiShopping;
+      if (key === 'Day 10' || title.includes('departure')) return PHOTOS.hanoi;
+      // Fallback: never return broken/stale Unsplash artShop/neon URLs on default days
+      if (d.photo && d.photo.startsWith('data:image')) return d.photo;
+      return PHOTOS.hanoi;
+    }
+
     function loadItineraryState() {
       try {
         const raw = localStorage.getItem(ITINERARY_STORAGE_KEY);
@@ -2832,6 +3361,7 @@
               if (d.day === 'Day 9' && d.title === 'West Lake & Shopping') {
                 d.photo = PHOTOS.hanoiShopping;
               }
+              d.photo = resolveDayPhoto(d);
             });
             return parsed;
           }
@@ -2842,7 +3372,11 @@
       return JSON.parse(JSON.stringify(DEFAULT_ITINERARY_DAYS));
     }
 
+    let lastLocalItineraryAt = 0;
+    let skipNextRowStagger = false;
+
     function saveItineraryState() {
+      lastLocalItineraryAt = Date.now();
       localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
       if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
       if (typeof pushItineraryToFirebase === 'function') pushItineraryToFirebase();
@@ -2867,10 +3401,11 @@
           return `
             <button
               onclick="selectDayFilter('${d.day}')"
+              style="${active ? 'box-shadow: 0 3px 8px rgb(var(--primary-rgb) / 0.24);' : 'box-shadow: 0 1px 3px rgb(var(--text-rgb) / 0.06);'}"
               class="shrink-0 w-[64px] py-2.5 rounded-2xl flex flex-col items-center justify-center transition border ${
                 active
-                  ? 'bg-tealPrimary text-onPrimary border-tealPrimary shadow-wanderHover'
-                  : 'bg-surface text-charcoal border-bdr hover:border-sageSoft shadow-wander'
+                  ? 'bg-tealPrimary text-onPrimary border-tealPrimary'
+                  : 'bg-surface text-charcoal border-bdr hover:border-sageSoft'
               }"
             >
               <span class="text-[10px] font-bold uppercase tracking-wide ${active ? 'text-white/80' : 'text-slateMuted'}">${d.dow}</span>
@@ -2880,6 +3415,7 @@
           `;
         })
         .join('');
+      if (typeof updateDayStripArrows === 'function') requestAnimationFrame(updateDayStripArrows);
     }
 
     function selectDayFilter(dayLabel) {
@@ -2921,15 +3457,15 @@
       header.innerHTML = `
         <div class="relative w-full h-32 md:h-36 rounded-[24px] overflow-hidden shadow-wanderHover bg-gradient-to-br from-tealPrimary to-tealDark">
           <img
-            src="${dayObj.photo || PHOTOS.hanoi}"
+            src="${resolveDayPhoto(dayObj)}"
             alt="${dayObj.title}"
             onerror="this.style.display='none'"
             class="absolute inset-0 w-full h-full object-cover"
           />
-          <div class="absolute inset-0 bg-gradient-to-r from-tealDark/90 via-tealPrimary/65 to-tealDark/30"></div>
+          <div class="absolute inset-0 photo-scrim-h"></div>
           <div class="relative z-10 h-full p-4 md:p-5 flex items-end justify-between gap-3 text-white">
             <div class="min-w-0">
-              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-sandWarm mb-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-highlight border border-white/15 mb-1">
                 ${dayObj.day} · ${dayObj.date}
               </span>
               <h2 class="text-xl md:text-2xl font-extrabold leading-tight truncate">${dayObj.title}</h2>
@@ -2937,22 +3473,25 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button
-                onclick="resetItineraryToDefault()"
-                aria-label="Reset itinerary to defaults"
-                title="Reset to default plan"
-                class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-surface hover:text-tealPrimary flex items-center justify-center shadow-md transition active:scale-95"
+                onclick="openDeletedActivitiesModal()"
+                aria-label="Recently deleted activities"
+                title="Recently deleted"
+                class="relative w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-surface hover:text-tealPrimary flex items-center justify-center shadow-md transition active:scale-95"
               >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3" />
                 </svg>
+                ${deletedActivities.length > 0 ? `<span class="header-deleted-badge absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-accent text-white text-[9px] font-extrabold flex items-center justify-center shadow">${deletedActivities.length}</span>` : ''}
               </button>
               <button
                 onclick="openActivityModal(${dayIdx}, null)"
                 aria-label="Add activity"
                 title="Add activity"
-                class="w-9 h-9 rounded-full bg-surface text-tealPrimary hover:bg-sandWarm hover:text-charcoal flex items-center justify-center shadow-md transition active:scale-95 text-lg font-bold leading-none"
+                class="w-9 h-9 rounded-full bg-surface text-tealPrimary hover:bg-sandWarm hover:text-charcoal flex items-center justify-center shadow-md transition active:scale-95"
               >
-                +
+                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
               </button>
             </div>
           </div>
@@ -2960,11 +3499,25 @@
       `;
 
       if (!dayObj.items.length) {
+        const emptyNotes = [
+          { icon: '🍜', title: 'Wide-open day in ' + (dayObj.location || 'Vietnam'), sub: 'Plot a noodle hunt, a lazy cà phê sữa đá, or an accidental detour.' },
+          { icon: '🧭', title: 'Uncharted territory!', sub: 'No plans locked in yet — toss in whatever catches your eye.' },
+          { icon: '✨', title: 'A blissfully blank slate', sub: 'Room for spontaneous street food, sunset views, or a glorious nap.' },
+        ];
+        const note = emptyNotes[dayIdx % emptyNotes.length];
         list.innerHTML = `
-          <div class="bg-surface rounded-[24px] p-8 text-center shadow-wander border border-bdr">
-            <p class="text-sm font-extrabold text-charcoal">No activities for ${dayObj.day}</p>
-            <p class="text-xs text-slateMuted mt-1">Tap the + button above to add one.</p>
-          </div>
+          <button
+            type="button"
+            onclick="openActivityModal(${dayIdx}, null)"
+            class="w-full bg-surface rounded-[24px] p-8 text-center shadow-wander border-2 border-dashed border-bdr hover:border-tealPrimary/60 hover:bg-soft/40 transition group cursor-pointer"
+          >
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-soft flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform">${note.icon}</div>
+            <p class="text-sm font-extrabold text-charcoal">${note.title}</p>
+            <p class="text-xs text-slateMuted mt-1.5 max-w-[260px] mx-auto leading-relaxed">${note.sub}</p>
+            <span class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-tealPrimary/10 text-tealPrimary text-xs font-extrabold group-hover:bg-tealPrimary group-hover:text-onPrimary transition">
+              + Spark something fun
+            </span>
+          </button>
         `;
         return;
       }
@@ -2972,7 +3525,7 @@
       list.innerHTML = `
         <div class="bg-surface rounded-[24px] shadow-wander border border-bdr p-4 space-y-1">
           <p class="text-[10px] font-semibold text-slateMuted px-1 pb-2 flex items-center justify-between">
-            <span>Drag to reorder</span>
+            <span>Hold ⋮⋮ to reorder</span>
             <span>Swipe left to delete</span>
           </p>
           <div id="itineraryRowsContainer" class="relative">
@@ -2995,7 +3548,7 @@
                 : '';
 
               return `
-                <div class="activity-row-item stagger-item flex gap-3 relative ${!isLast ? 'pb-5' : ''}" style="--stagger-i:${idx}" data-row-day="${dayIdx}" data-row-idx="${idx}">
+                <div class="activity-row-item ${skipNextRowStagger ? '' : 'stagger-item '}flex gap-3 relative ${!isLast ? 'pb-5' : ''}" style="--stagger-i:${idx}" data-row-day="${dayIdx}" data-row-idx="${idx}">
                   <!-- Left Time Column -->
                   <div class="w-12 shrink-0 pt-1 text-right">
                     <span class="text-[11px] font-bold ${item.completed ? 'text-slateMuted line-through' : 'text-charcoal'} leading-tight block">${leftLabel}</span>
@@ -3017,8 +3570,10 @@
                           onclick="event.stopPropagation(); deleteActivityAt(${dayIdx}, ${idx})"
                           class="trash-content"
                         >
-                          <span class="text-base leading-none">🗑️</span>
-                          <span class="text-[10px] font-bold">Delete</span>
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3" />
+                          </svg>
+                          <span class="text-[10px] font-extrabold tracking-wide text-white">Delete</span>
                         </button>
                       </div>
                       <div
@@ -3026,16 +3581,29 @@
                         data-idx="${idx}"
                         onpointerdown="handleCardPointerDown(event, ${dayIdx}, ${idx})"
                         onclick="handleActivityCardClick(event, ${dayIdx}, ${idx})"
-                        class="activity-card-draggable relative z-10 rounded-2xl border border-bdr bg-canvas hover:bg-surface hover:border-sageSoft/70 p-3 cursor-grab active:cursor-grabbing group"
+                        class="activity-card-draggable relative z-10 rounded-2xl border border-bdr bg-canvas hover:bg-surface hover:border-sageSoft/70 p-3 cursor-pointer group"
                       >
                         <div class="flex items-start gap-3">
                           <div class="w-10 h-10 rounded-xl ${vis.bg} flex items-center justify-center text-base shrink-0">
                             ${vis.icon}
                           </div>
                           <div class="flex-1 min-w-0">
-                            <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start justify-between gap-1.5">
                               <h3 class="text-sm font-extrabold leading-snug ${item.completed ? 'text-slateMuted line-through' : 'text-charcoal'}">${item.title}</h3>
-                              <span class="text-slateMuted group-hover:text-tealPrimary text-sm font-bold leading-none mt-0.5">⋮⋮</span>
+                              <button
+                            type="button"
+                            data-drag-handle="1"
+                            aria-label="Hold ⋮⋮ to reorder"
+                            class="activity-drag-handle shrink-0 -mr-1.5 -mt-0.5 p-2 rounded-xl text-slateMuted/60 hover:text-tealPrimary hover:bg-soft transition"
+                            onclick="event.stopPropagation()"
+                          >
+                            <svg class="w-4 h-4 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+                              <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
+                              <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
+                              <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
+                            </svg>
+                          </button>
+                              
                             </div>
                             ${item.notes ? `<p class="text-xs text-slateMuted font-medium mt-1 leading-relaxed">${item.notes}</p>` : ''}
                             ${mapHref ? `
@@ -3091,14 +3659,230 @@
           </div>
         </div>
       `;
+      skipNextRowStagger = false;
+    }
+
+    let lastDeletedActivity = null;
+    let activityUndoTimer = null;
+
+    function showActivityUndoToast(title) {
+      const toast = document.getElementById('activityUndoToast');
+      const label = document.getElementById('activityUndoLabel');
+      if (!toast) return;
+      if (label) label.textContent = title ? `Removed "${title}"` : 'Activity removed';
+      toast.classList.add('is-visible');
+      if (activityUndoTimer) clearTimeout(activityUndoTimer);
+      activityUndoTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+        lastDeletedActivity = null;
+      }, 6000);
+    }
+
+    function undoLastDeletedActivity() {
+      if (!lastDeletedActivity) return;
+      const { dayIdx, itemIdx, item, binId } = lastDeletedActivity;
+      lastDeletedActivity = null;
+      if (binId) {
+        deletedActivities = deletedActivities.filter((d) => d.id !== binId);
+        saveDeletedActivities();
+      }
+      if (activityUndoTimer) clearTimeout(activityUndoTimer);
+      const toast = document.getElementById('activityUndoToast');
+      if (toast) toast.classList.remove('is-visible');
+      if (!itineraryDays[dayIdx] || !Array.isArray(itineraryDays[dayIdx].items)) return;
+      const insertAt = Math.min(itemIdx, itineraryDays[dayIdx].items.length);
+      itineraryDays[dayIdx].items.splice(insertAt, 0, item);
+      saveItineraryState();
+      renderItinerary();
+    }
+
+    const DELETED_STORAGE_KEY = 'wander_vn2027_deleted_v1';
+    let deletedActivities = [];
+    try {
+      const rawDel = localStorage.getItem(DELETED_STORAGE_KEY);
+      if (rawDel) deletedActivities = JSON.parse(rawDel) || [];
+    } catch (_) {
+      deletedActivities = [];
+    }
+
+    function saveDeletedActivities() {
+      localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedActivities));
+      updateDeletedCountBadge();
+      if (typeof pushDeletedToFirebase === 'function') pushDeletedToFirebase();
+    }
+
+    function updateDeletedCountBadge() {
+      const badge = document.getElementById('deletedCountBadge');
+      if (badge) badge.textContent = String(deletedActivities.length);
+      if (typeof renderItinerary === 'function') {
+        const hdrBadges = document.querySelectorAll('.header-deleted-badge');
+        hdrBadges.forEach((b) => {
+          b.textContent = String(deletedActivities.length);
+          b.style.display = deletedActivities.length > 0 ? 'flex' : 'none';
+        });
+      }
+    }
+
+    function formatDeletedAgo(ts) {
+      if (!ts) return '';
+      const mins = Math.max(0, Math.round((Date.now() - ts) / 60000));
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.round(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function openDeletedActivitiesModal() {
+      closeSettingsModal?.();
+      renderDeletedActivitiesList();
+      const m = document.getElementById('deletedModal');
+      if (m) m.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeletedActivitiesModal() {
+      const m = document.getElementById('deletedModal');
+      if (m) m.classList.add('hidden');
+      document.body.style.overflow = '';
+      const btn = document.getElementById('emptyDeletedBtn');
+      if (btn) { btn.dataset.armed = '0'; btn.textContent = 'Empty Bin'; }
+    }
+
+    function renderDeletedActivitiesList() {
+      const list = document.getElementById('deletedActivitiesList');
+      const emptyBtn = document.getElementById('emptyDeletedBtn');
+      if (!list) return;
+      if (emptyBtn) emptyBtn.classList.toggle('hidden', deletedActivities.length === 0);
+      if (!deletedActivities.length) {
+        list.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <p class="text-2xl mb-2">✨</p>
+            <p class="text-sm font-extrabold text-charcoal">All spotless here</p>
+            <p class="text-xs text-slateMuted mt-1">Deleted activities will stay tucked away here until you restore or remove them forever.</p>
+          </div>
+        `;
+        return;
+      }
+      list.innerHTML = deletedActivities.map((entry, idx) => `
+        <div class="rounded-2xl border border-bdr bg-canvas p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold text-charcoal truncate">${entry.item?.title || 'Untitled activity'}</p>
+              <p class="text-[11px] text-slateMuted font-medium mt-0.5">${entry.dayLabel || 'Trip day'}${entry.item?.time ? ' · ' + entry.item.time : ''} · ${formatDeletedAgo(entry.deletedAt)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onclick="restoreDeletedActivity(${idx})"
+              class="flex-1 py-1.5 px-3 rounded-xl bg-tealPrimary text-onPrimary text-[11px] font-bold hover:opacity-90 transition"
+            >
+              Restore
+            </button>
+            <button
+              type="button"
+              onclick="permanentlyDeleteActivity(${idx})"
+              class="py-1.5 px-3 rounded-xl border border-accent/40 text-accent text-[11px] font-bold hover:bg-accent hover:text-onPrimary transition"
+            >
+              Delete Forever
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function restoreDeletedActivity(binIdx) {
+      const entry = deletedActivities[binIdx];
+      if (!entry) return;
+      deletedActivities.splice(binIdx, 1);
+      saveDeletedActivities();
+      const targetDayIdx = Math.min(Math.max(0, entry.dayIdx || 0), itineraryDays.length - 1);
+      if (itineraryDays[targetDayIdx] && Array.isArray(itineraryDays[targetDayIdx].items)) {
+        const insertAt = Math.min(entry.itemIdx ?? itineraryDays[targetDayIdx].items.length, itineraryDays[targetDayIdx].items.length);
+        itineraryDays[targetDayIdx].items.splice(insertAt, 0, entry.item);
+        saveItineraryState();
+        renderItinerary();
+      }
+      renderDeletedActivitiesList();
+      if (typeof showDocToast === 'function') showDocToast('Activity restored to ' + (entry.dayLabel || 'itinerary') + '.');
+    }
+
+    function permanentlyDeleteActivity(binIdx) {
+      if (binIdx < 0 || binIdx >= deletedActivities.length) return;
+      deletedActivities.splice(binIdx, 1);
+      saveDeletedActivities();
+      renderDeletedActivitiesList();
+    }
+
+    let emptyDeletedTimer = null;
+    function handleEmptyDeletedClick() {
+      const btn = document.getElementById('emptyDeletedBtn');
+      if (!btn) return;
+      if (btn.dataset.armed === '1') {
+        clearTimeout(emptyDeletedTimer);
+        btn.dataset.armed = '0';
+        btn.textContent = 'Empty Bin';
+        deletedActivities = [];
+        saveDeletedActivities();
+        renderDeletedActivitiesList();
+        return;
+      }
+      btn.dataset.armed = '1';
+      btn.textContent = 'Tap again to clear all';
+      emptyDeletedTimer = setTimeout(() => {
+        btn.dataset.armed = '0';
+        btn.textContent = 'Empty Bin';
+      }, 3500);
     }
 
     function deleteActivityAt(dayIdx, itemIdx) {
       if (!itineraryDays[dayIdx] || !itineraryDays[dayIdx].items) return;
-      itineraryDays[dayIdx].items.splice(itemIdx, 1);
+      const [removed] = itineraryDays[dayIdx].items.splice(itemIdx, 1);
+      if (removed) {
+        const dayObj = itineraryDays[dayIdx];
+        const binEntry = {
+          id: 'del_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dayIdx,
+          dayLabel: `${dayObj.day || 'Day'} · ${dayObj.date || ''}`.trim().replace(/ · $/, ''),
+          itemIdx,
+          item: removed,
+          deletedAt: Date.now(),
+        };
+        deletedActivities.unshift(binEntry);
+        saveDeletedActivities();
+        lastDeletedActivity = { dayIdx, itemIdx, item: removed, binId: binEntry.id };
+        showActivityUndoToast(removed.title);
+      }
       saveItineraryState();
       renderItinerary();
     }
+
+    /* Day-strip horizontal directional arrows */
+    function updateDayStripArrows() {
+      const strip = document.getElementById('dayFilterPills');
+      const prevBtn = document.getElementById('dayStripPrevBtn');
+      const nextBtn = document.getElementById('dayStripNextBtn');
+      if (!strip || !prevBtn || !nextBtn) return;
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      prevBtn.classList.toggle('is-hidden', maxScroll <= 6 || strip.scrollLeft <= 6);
+      nextBtn.classList.toggle('is-hidden', maxScroll <= 6 || strip.scrollLeft >= maxScroll - 6);
+    }
+
+    function scrollDayStrip(dir) {
+      const strip = document.getElementById('dayFilterPills');
+      if (!strip) return;
+      strip.scrollBy({ left: dir * 220, behavior: 'smooth' });
+    }
+
+    (function initDayStripArrowListener() {
+      const strip = document.getElementById('dayFilterPills');
+      if (!strip) return;
+      strip.addEventListener('scroll', updateDayStripArrows, { passive: true });
+      window.addEventListener('resize', updateDayStripArrows, { passive: true });
+      setTimeout(updateDayStripArrows, 180);
+    })();
 
     /* Unified Pointer Events for Fluid Reorder (vertical) & Swipe-to-Delete (horizontal) */
     let pointerState = null;
@@ -3109,9 +3893,60 @@
       openActivityModal(dayIdx, itemIdx);
     }
 
+    const DRAG_HOLD_MS = 300;
+    const DRAG_CANCEL_MOVE_PX = 12;
+
+    function handleActiveDragTouchMove(e) {
+      if (!pointerState) return;
+      const t = e.touches && e.touches[0];
+      if (pointerState.mode === 'drag') {
+        if (e.cancelable) e.preventDefault();
+        if (t) {
+          pointerState.lastClientX = t.clientX;
+          pointerState.lastClientY = t.clientY;
+          updateDragPosition();
+        }
+      } else if (pointerState.mode === 'swipe') {
+        if (e.cancelable) e.preventDefault();
+        if (t) {
+          pointerState.lastClientX = t.clientX;
+          if (!pointerState.swipeRaf) {
+            pointerState.swipeRaf = requestAnimationFrame(() => {
+              if (!pointerState || pointerState.mode !== 'swipe') return;
+              pointerState.swipeRaf = null;
+              const dx = pointerState.lastClientX - pointerState.startX;
+              const maxW = pointerState.wrap ? pointerState.wrap.offsetWidth : 280;
+              const clampedX = dx >= 0 ? 0 : Math.max(-maxW, dx < -110 ? -110 + (dx + 110) * 0.45 : dx);
+              pointerState.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0)`;
+              if (pointerState.bg) {
+                const progress = Math.max(0, Math.min(1, -clampedX / 86));
+                const over = Math.max(0, Math.min(1, (-clampedX - 86) / 60));
+                const scale = 0.72 + progress * 0.28 + over * 0.14;
+                const op = 0.35 + progress * 0.65;
+                pointerState.bg.classList.toggle('is-visible', clampedX < -4);
+                const trashEl = pointerState.bg.querySelector('.trash-content');
+                if (trashEl) {
+                  trashEl.style.transition = 'none';
+                  trashEl.style.transform = `scale(${scale.toFixed(3)})`;
+                  trashEl.style.opacity = op.toFixed(3);
+                }
+                const armed = clampedX <= -86;
+                if (armed !== pointerState.swipeArmed) {
+                  pointerState.swipeArmed = armed;
+                  pointerState.bg.classList.toggle('is-armed', armed);
+                  if (armed && navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+                }
+              }
+            });
+          }
+        }
+      }
+    }
+
     function handleCardPointerDown(e, dayIdx, itemIdx) {
-      // Ignore interactive controls inside the card
-      if (e.target.closest('a, button, input, label')) return;
+      const fromHandle = Boolean(e.target.closest('[data-drag-handle="1"]'));
+      // Ignore interactive controls inside the card (except the dedicated drag handle!)
+      if (!fromHandle && e.target.closest('a, button, input, label')) return;
       // Only primary mouse button
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -3124,7 +3959,11 @@
       const containerRect = container ? container.getBoundingClientRect() : null;
       const rows = Array.from(document.querySelectorAll(`.activity-row-item[data-row-day="${dayIdx}"]`));
       const cardWraps = rows.map((r) => r.querySelector('.activity-card-wrap'));
-      const rowRects = rows.map((r) => r.getBoundingClientRect());
+      const scroller = document.getElementById('tab-itinerary'); const initScrollY = scroller ? scroller.scrollTop : window.scrollY;
+      const rowRects = rows.map((r) => {
+        const b = r.getBoundingClientRect();
+        return { top: b.top + initScrollY, bottom: b.bottom + initScrollY, height: b.height, width: b.width };
+      });
       const draggedHeight = rowRects[itemIdx]?.height || el.offsetHeight;
 
       pointerState = {
@@ -3140,96 +3979,223 @@
         bg,
         dayIdx,
         itemIdx,
+        pointerId: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
-        mode: null, // 'swipe' | 'drag'
+        lastClientX: e.clientX,
+        lastClientY: e.clientY,
+        startScrollY: scroller ? scroller.scrollTop : window.scrollY,
+        autoScrollRaf: null,
+        mode: fromHandle ? 'drag' : null,
+        dragArmed: fromHandle,
+        holdTimer: null,
         targetIdx: itemIdx,
         outOfBounds: false,
       };
 
-      el.style.transition = 'none';
-      if (cardWrap) cardWrap.style.transition = 'none';
+      if (fromHandle) {
+        if (e.cancelable) e.preventDefault();
+        isDraggingActivity = true;
+        el.style.transition = 'none';
+        if (cardWrap) cardWrap.style.transition = 'none';
+        el.classList.add('is-dragging', 'is-drag-active');
+        if (row) row.classList.add('is-dragging-row');
+        try { el.setPointerCapture?.(e.pointerId); } catch (_) {}
+        startDragAutoScroll();
+        if (navigator.vibrate) { try { navigator.vibrate(14); } catch (_) {} }
+      }
 
       window.addEventListener('pointermove', handleCardPointerMove, { passive: false });
+      window.addEventListener('touchmove', handleActiveDragTouchMove, { passive: false });
       window.addEventListener('pointerup', handleCardPointerUp);
       window.addEventListener('pointercancel', handleCardPointerUp);
+      window.addEventListener('touchend', handleCardPointerUp);
+      window.addEventListener('touchcancel', handleCardPointerUp);
+    }
+
+    function stopDragAutoScroll() {
+      if (pointerState && pointerState.autoScrollRaf) {
+        cancelAnimationFrame(pointerState.autoScrollRaf);
+        pointerState.autoScrollRaf = null;
+      }
+    }
+
+    function startDragAutoScroll() {
+      stopDragAutoScroll();
+      const step = () => {
+        if (!pointerState || pointerState.mode !== 'drag') return;
+        const scroller = document.getElementById('tab-itinerary');
+        const docH = scroller ? scroller.scrollHeight : document.documentElement.scrollHeight;
+        const winH = scroller ? scroller.clientHeight : window.innerHeight;
+        const currScroll = scroller ? scroller.scrollTop : window.scrollY;
+        if (docH > winH + 40) {
+          const y = pointerState.lastClientY;
+          const topEdge = 75;
+          const bottomEdge = window.innerHeight - 105;
+          let scrollDelta = 0;
+          if (y < topEdge && currScroll > 0) {
+            const strength = Math.min(1, (topEdge - y) / topEdge);
+            scrollDelta = -Math.max(3, Math.round(strength * 12));
+          } else if (y > bottomEdge && currScroll + winH < docH - 2) {
+            const strength = Math.min(1, (y - bottomEdge) / Math.max(1, window.innerHeight - bottomEdge));
+            scrollDelta = Math.max(3, Math.round(strength * 12));
+          }
+          if (scrollDelta !== 0) {
+            if (scroller) {
+              const prevY = scroller.scrollTop;
+              scroller.scrollTop += scrollDelta;
+              if (scroller.scrollTop !== prevY) updateDragPosition();
+            } else {
+              const prevY = window.scrollY;
+              window.scrollBy(0, scrollDelta);
+              if (window.scrollY !== prevY) updateDragPosition();
+            }
+          }
+        }
+        pointerState.autoScrollRaf = requestAnimationFrame(step);
+      };
+      pointerState.autoScrollRaf = requestAnimationFrame(step);
+    }
+
+    function updateDragPosition() {
+      if (!pointerState || pointerState.mode !== 'drag') return;
+      const { cardWrap, cardWraps, rowRects, draggedHeight, itemIdx, startY, startScrollY, lastClientY } = pointerState;
+      const startDocY = startY + startScrollY;
+      const scrollerEl = document.getElementById('tab-itinerary'); const currDocY = lastClientY + (scrollerEl ? scrollerEl.scrollTop : window.scrollY);
+      const dy = currDocY - startDocY;
+
+      const currentRect = rowRects[itemIdx];
+      const firstRect = rowRects[0];
+      const lastRect = rowRects[rowRects.length - 1];
+      if (!currentRect || !firstRect || !lastRect) return;
+
+      const minDy = firstRect.top - currentRect.top;
+      const maxDy = lastRect.bottom - currentRect.bottom;
+      pointerState.outOfBounds = false;
+
+      const clampedDy = Math.max(minDy, Math.min(maxDy, dy));
+      if (cardWrap) {
+        cardWrap.style.transform = `translateY(${clampedDy}px)`;
+      }
+
+      // Overlap-based hit-testing using the dragged card's ACTUAL leading edge:
+      // swaps as soon as a significant portion (~40%) of the target card is covered,
+      // instead of waiting for your finger to travel all the way to the bottom/top!
+      const draggedTop = currentRect.top + clampedDy;
+      const draggedBottom = currentRect.bottom + clampedDy;
+      let newTargetIdx = itemIdx;
+
+      if (clampedDy > 0) {
+        for (let idx = itemIdx + 1; idx < rowRects.length; idx++) {
+          const otherRect = rowRects[idx];
+          const triggerY = otherRect.top + otherRect.height * 0.4;
+          if (draggedBottom >= triggerY) {
+            newTargetIdx = idx;
+          }
+        }
+      } else if (clampedDy < 0) {
+        for (let idx = itemIdx - 1; idx >= 0; idx--) {
+          const otherRect = rowRects[idx];
+          const triggerY = otherRect.bottom - otherRect.height * 0.4;
+          if (draggedTop <= triggerY) {
+            newTargetIdx = idx;
+          }
+        }
+      }
+
+      pointerState.targetIdx = newTargetIdx;
+
+      // Account for pb-5 (20px) on non-last rows so shifting siblings up/down aligns cleanly
+      const ROW_GAP = 20;
+      const effectiveShiftDown = itemIdx === rowRects.length - 1 ? draggedHeight + ROW_GAP : draggedHeight;
+      const effectiveShiftUp = draggedHeight;
+
+      // Smoothly shift only sibling card wraps out of the way (timeline rail stays anchored)
+      cardWraps.forEach((cw, idx) => {
+        if (!cw || idx === itemIdx) return;
+        if (newTargetIdx > itemIdx && idx > itemIdx && idx <= newTargetIdx) {
+          cw.style.transform = `translateY(${-effectiveShiftUp}px)`;
+        } else if (newTargetIdx < itemIdx && idx < itemIdx && idx >= newTargetIdx) {
+          cw.style.transform = `translateY(${effectiveShiftDown}px)`;
+        } else {
+          cw.style.transform = '';
+        }
+      });
     }
 
     function handleCardPointerMove(e) {
       if (!pointerState) return;
       const { el, row, cardWrap, cardWraps, containerRect, rowRects, draggedHeight, bg, startX, startY, itemIdx } = pointerState;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
+      const clientX = (e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX) ?? startX;
+      const clientY = (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY) ?? startY;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
 
       if (!pointerState.mode) {
-        if (Math.hypot(dx, dy) < 8) return;
-        pointerState.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'drag';
-        isDraggingActivity = true;
-
-        if (pointerState.mode === 'drag') {
-          el.classList.add('is-dragging');
-          if (row) row.classList.add('is-dragging-row');
+        const dist = Math.hypot(dx, dy);
+        if (dist < DRAG_CANCEL_MOVE_PX) return;
+        // Card body gesture: horizontal left-swipe deletes, vertical scroll proceeds natively
+        if (pointerState.holdTimer) {
+          clearTimeout(pointerState.holdTimer);
+          pointerState.holdTimer = null;
+        }
+        // Only allow intentional horizontal left-swipe; let vertical scroll proceed naturally
+        if (Math.abs(dx) > Math.abs(dy) * 1.15 && dx < -10) {
+          pointerState.mode = 'swipe';
+          isDraggingActivity = true;
+          el.style.transition = 'none';
+        } else {
+          // Cancel tracking so browser scrolls smoothly with zero highlight
+          window.removeEventListener('pointermove', handleCardPointerMove);
+          window.removeEventListener('touchmove', handleActiveDragTouchMove);
+          window.removeEventListener('pointerup', handleCardPointerUp);
+          window.removeEventListener('pointercancel', handleCardPointerUp);
+          window.removeEventListener('touchend', handleCardPointerUp);
+          window.removeEventListener('touchcancel', handleCardPointerUp);
+          pointerState = null;
+          return;
         }
       }
 
       if (pointerState.mode === 'swipe') {
-        if (dx < 0) {
-          e.preventDefault();
-          const clampedX = Math.max(-pointerState.wrap.offsetWidth, dx);
-          el.style.transform = `translateX(${clampedX}px)`;
-          if (bg) {
-            bg.classList.add('is-visible');
-            bg.classList.toggle('is-armed', clampedX <= -95);
-          }
+        if (e.cancelable) e.preventDefault();
+        pointerState.lastClientX = clientX;
+        if (!pointerState.swipeRaf) {
+          pointerState.swipeRaf = requestAnimationFrame(() => {
+            if (!pointerState || pointerState.mode !== 'swipe') return;
+            pointerState.swipeRaf = null;
+            const curDx = pointerState.lastClientX - pointerState.startX;
+            const maxW = pointerState.wrap ? pointerState.wrap.offsetWidth : 280;
+            const clampedX = curDx >= 0 ? 0 : Math.max(-maxW, curDx < -110 ? -110 + (curDx + 110) * 0.45 : curDx);
+            pointerState.el.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0)`;
+            if (pointerState.bg) {
+              const progress = Math.max(0, Math.min(1, -clampedX / 86));
+              const over = Math.max(0, Math.min(1, (-clampedX - 86) / 60));
+              const scale = 0.72 + progress * 0.28 + over * 0.14;
+              const op = 0.35 + progress * 0.65;
+              pointerState.bg.classList.toggle('is-visible', clampedX < -4);
+              const trashEl = pointerState.bg.querySelector('.trash-content');
+              if (trashEl) {
+                trashEl.style.transition = 'none';
+                trashEl.style.transform = `scale(${scale.toFixed(3)})`;
+                trashEl.style.opacity = op.toFixed(3);
+              }
+              const armed = clampedX <= -86;
+              if (armed !== pointerState.swipeArmed) {
+                pointerState.swipeArmed = armed;
+                pointerState.bg.classList.toggle('is-armed', armed);
+              }
+            }
+          });
         }
         return;
       }
 
       if (pointerState.mode === 'drag') {
-        e.preventDefault();
-        const currentRect = rowRects[itemIdx];
-        const minDy = containerRect ? containerRect.top - currentRect.top : dy;
-        const maxDy = containerRect ? containerRect.bottom - currentRect.bottom : dy;
-        const outOfBounds = dy < minDy - 24 || dy > maxDy + 24;
-        pointerState.outOfBounds = outOfBounds;
-
-        const clampedDy = Math.max(minDy, Math.min(maxDy, dy));
-        if (cardWrap) {
-          cardWrap.style.transform = `translateY(${clampedDy}px)`;
-        }
-
-        if (outOfBounds) {
-          pointerState.targetIdx = itemIdx;
-          cardWraps.forEach((cw) => { if (cw) cw.style.transform = ''; });
-          return;
-        }
-
-        const draggedCenter = (currentRect.top + currentRect.height / 2) + clampedDy;
-        let newTargetIdx = itemIdx;
-
-        rowRects.forEach((otherRect, idx) => {
-          if (idx === itemIdx) return;
-          const center = otherRect.top + otherRect.height / 2;
-          if (idx < itemIdx && draggedCenter < center) {
-            newTargetIdx = Math.min(newTargetIdx, idx);
-          } else if (idx > itemIdx && draggedCenter > center) {
-            newTargetIdx = Math.max(newTargetIdx, idx);
-          }
-        });
-
-        pointerState.targetIdx = newTargetIdx;
-
-        // Smoothly push only sibling card wraps out of the way (timeline rail stays anchored)
-        cardWraps.forEach((cw, idx) => {
-          if (!cw || idx === itemIdx) return;
-          if (newTargetIdx > itemIdx && idx > itemIdx && idx <= newTargetIdx) {
-            cw.style.transform = `translateY(${-draggedHeight}px)`;
-          } else if (newTargetIdx < itemIdx && idx < itemIdx && idx >= newTargetIdx) {
-            cw.style.transform = `translateY(${draggedHeight}px)`;
-          } else {
-            cw.style.transform = '';
-          }
-        });
+        if (e.cancelable) e.preventDefault();
+        pointerState.lastClientX = e.clientX;
+        pointerState.lastClientY = e.clientY;
+        updateDragPosition();
       }
     }
 
@@ -3239,14 +4205,40 @@
       pointerState = null;
 
       window.removeEventListener('pointermove', handleCardPointerMove);
+      window.removeEventListener('touchmove', handleActiveDragTouchMove);
       window.removeEventListener('pointerup', handleCardPointerUp);
       window.removeEventListener('pointercancel', handleCardPointerUp);
+      window.removeEventListener('touchend', handleCardPointerUp);
+      window.removeEventListener('touchcancel', handleCardPointerUp);
 
+      if (state.autoScrollRaf) {
+        cancelAnimationFrame(state.autoScrollRaf);
+        state.autoScrollRaf = null;
+      }
+      if (state.swipeRaf) {
+        cancelAnimationFrame(state.swipeRaf);
+        state.swipeRaf = null;
+      }
+      if (state.holdTimer) {
+        clearTimeout(state.holdTimer);
+        state.holdTimer = null;
+      }
       const { el, row, cardWrap, cardWraps, bg, mode, dayIdx, itemIdx, targetIdx, outOfBounds, startX } = state;
-      const dx = e.clientX - startX;
+      const upX = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : e.clientX) ?? startX;
+      const dx = upX - startX;
 
-      el.classList.remove('is-dragging');
+      document.body.style.overflow = '';
+      el.classList.remove('is-dragging', 'is-drag-active');
       if (row) row.classList.remove('is-dragging-row');
+      try { el.releasePointerCapture?.(state.pointerId); } catch (_) {}
+      el.blur?.();
+      if (!mode) {
+        // Clean quick tap — make sure no sticky transform/highlight remains
+        el.style.transform = '';
+        el.style.transition = '';
+        isDraggingActivity = false;
+        return;
+      }
       cardWraps.forEach((cw) => {
         if (!cw) return;
         cw.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -3254,15 +4246,21 @@
       });
 
       if (mode === 'swipe') {
-        el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
-        if (dx <= -95) {
-          el.style.transform = 'translateX(-110%)';
-          setTimeout(() => deleteActivityAt(dayIdx, itemIdx), 180);
+        el.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (dx <= -86) {
+          el.style.transform = 'translate3d(-112%, 0, 0)';
+          setTimeout(() => deleteActivityAt(dayIdx, itemIdx), 190);
         } else {
-          el.style.transform = 'translateX(0px)';
+          el.style.transform = 'translate3d(0px, 0, 0)';
           if (bg) {
             bg.classList.remove('is-armed');
-            setTimeout(() => bg.classList.remove('is-visible'), 200);
+            const trashEl = bg.querySelector('.trash-content');
+            if (trashEl) {
+              trashEl.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease';
+              trashEl.style.transform = 'scale(0.68)';
+              trashEl.style.opacity = '0.25';
+            }
+            setTimeout(() => bg.classList.remove('is-visible'), 240);
           }
         }
       } else if (mode === 'drag') {
@@ -3271,13 +4269,33 @@
           const [moved] = items.splice(itemIdx, 1);
           items.splice(targetIdx, 0, moved);
           saveItineraryState();
+          skipNextRowStagger = true;
           renderItinerary();
+          // Springy bounce settle effect on the dropped card & neighboring locked-in cards
+          requestAnimationFrame(() => {
+            const newRows = Array.from(document.querySelectorAll(`.activity-row-item[data-row-day="${dayIdx}"]`));
+            const droppedWrap = newRows[targetIdx]?.querySelector('.activity-card-wrap');
+            if (droppedWrap) {
+              droppedWrap.classList.add('card-settle-bounce');
+              setTimeout(() => droppedWrap.classList.remove('card-settle-bounce'), 420);
+            }
+            const lo = Math.min(itemIdx, targetIdx);
+            const hi = Math.max(itemIdx, targetIdx);
+            for (let i = lo; i <= hi; i++) {
+              if (i === targetIdx) continue;
+              const sib = newRows[i]?.querySelector('.activity-card-wrap');
+              if (sib) {
+                sib.classList.add('card-sibling-lock');
+                setTimeout(() => sib.classList.remove('card-sibling-lock'), 340);
+              }
+            }
+          });
         } else {
           if (cardWrap) {
-            cardWrap.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+            cardWrap.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
             cardWrap.style.transform = '';
           }
-          el.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.style.transition = 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)';
           el.style.transform = '';
         }
       } else {
@@ -3465,33 +4483,35 @@
     }
 
     const TAB_ORDER = ['home', 'itinerary', 'explore', 'files'];
+    let navThumbStretchTimer = null;
     function moveNavThumb(tabName) {
       const thumb = document.getElementById('nav-pill-thumb');
       const idx = Math.max(0, TAB_ORDER.indexOf(tabName));
-      if (thumb) thumb.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+      if (!thumb) return;
+      thumb.style.transform = `translate3d(${idx * 100}%, 0, 0) scaleX(1.06) scaleY(0.94)`;
+      if (navThumbStretchTimer) clearTimeout(navThumbStretchTimer);
+      navThumbStretchTimer = setTimeout(() => {
+        thumb.style.transform = `translate3d(${idx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
+      }, 170);
     }
 
-    function switchTab(tabName) {
-      const prevIdx = TAB_ORDER.indexOf(activeTab);
-      const nextIdx = TAB_ORDER.indexOf(tabName);
-      const animClass = nextIdx > prevIdx ? 'page-enter-right' : (nextIdx < prevIdx ? 'page-enter-left' : 'page-enter-gentle');
+    function switchTab(tabName, opts) {
+      const nextIdx = Math.max(0, TAB_ORDER.indexOf(tabName));
+      const instant = Boolean(opts && opts.instant);
+      const alreadyOnTab = activeTab === tabName;
       activeTab = tabName;
 
-      TAB_ORDER.forEach((t) => {
-        const panel = document.getElementById(`tab-${t}`);
-        if (!panel) return;
-        panel.classList.remove('page-enter-right', 'page-enter-left', 'page-enter-gentle');
-        if (t === tabName) {
-          panel.classList.remove('hidden');
-          void panel.offsetWidth;
-          panel.classList.add(animClass);
-        } else {
-          panel.classList.add('hidden');
-        }
-      });
+      const track = document.getElementById('tabCarouselTrack');
+      if (track) {
+        track.style.transition = instant
+          ? 'none'
+          : 'transform 380ms cubic-bezier(0.22, 1.07, 0.36, 1)';
+        track.style.transform = `translate3d(${-nextIdx * 100}%, 0, 0)`;
+      }
 
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('is-active', isActive);
         btn.classList.toggle('text-tealPrimary', isActive);
         btn.classList.toggle('text-slateMuted', !isActive);
         btn.querySelector('span').classList.toggle('font-bold', isActive);
@@ -3499,10 +4519,341 @@
       });
       moveNavThumb(tabName);
 
-      document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+      const dockEl = document.getElementById('bottomNavDock');
+      if (dockEl) dockEl.classList.remove('is-compact');
+
+      if (alreadyOnTab && !(opts && opts.fromSwipe)) {
+        const panel = document.getElementById(`tab-${tabName}`);
+        if (panel) panel.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       if (tabName === 'home') { updateSavedUI(); if (typeof renderHomeDestinations === 'function') renderHomeDestinations(); }
+      if (tabName === 'itinerary' && typeof updateDayStripArrows === 'function') setTimeout(updateDayStripArrows, 100);
       if (tabName === 'files' && typeof renderDocs === 'function') renderDocs();
+      if (typeof window.updateScrollDownBtn === 'function') {
+        setTimeout(window.updateScrollDownBtn, 80);
+      }
     }
+
+    /* Interactive Liquid Glass pill scrubbing across the bottom nav */
+    (function initLiquidNavScrub() {
+      const dock = document.getElementById('bottomNavDock');
+      const track = document.getElementById('bottomNavTrack');
+      const thumb = document.getElementById('nav-pill-thumb');
+      if (!dock || !track || !thumb) return;
+
+      let scrub = null;
+      let suppressNextClick = false;
+
+      function setPreviewTab(idx) {
+        const tabName = TAB_ORDER[idx];
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const isHover = btn.dataset.tab === tabName;
+          btn.classList.toggle('is-active', isHover);
+          btn.classList.toggle('text-tealPrimary', isHover);
+          btn.classList.toggle('text-slateMuted', !isHover);
+          const lbl = btn.querySelector('span');
+          if (lbl) {
+            lbl.classList.toggle('font-bold', isHover);
+            lbl.classList.toggle('font-semibold', !isHover);
+          }
+        });
+      }
+
+      function indexFromClientX(clientX, rect) {
+        const rel = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
+        return Math.max(0, Math.min(TAB_ORDER.length - 1, Math.floor((rel / rect.width) * TAB_ORDER.length)));
+      }
+
+      function onStart(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        dock.classList.remove('is-compact');
+        const rect = track.getBoundingClientRect();
+        const pad = 5;
+        const innerW = Math.max(1, rect.width - pad * 2);
+        const pillW = innerW / TAB_ORDER.length;
+        const maxX = innerW - pillW;
+        const activeIdx = Math.max(0, TAB_ORDER.indexOf(activeTab));
+
+        scrub = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startOffset: activeIdx * pillW,
+          lastX: e.clientX,
+          rect,
+          pillW,
+          maxX,
+          moved: false,
+          previewIdx: activeIdx,
+        };
+        try { track.setPointerCapture?.(e.pointerId); } catch (_) {}
+      }
+
+      function onMove(e) {
+        if (!scrub || e.pointerId !== scrub.pointerId) return;
+        const dx = e.clientX - scrub.startX;
+        if (!scrub.moved && Math.abs(dx) < 6) return;
+        if (!scrub.moved) {
+          scrub.moved = true;
+          thumb.classList.add('is-scrubbing');
+          if (navThumbStretchTimer) clearTimeout(navThumbStretchTimer);
+        }
+        if (e.cancelable) e.preventDefault();
+        // Smoothly follow pointer directly, centered on finger/cursor
+        const relCenter = e.clientX - scrub.rect.left - 5 - scrub.pillW / 2;
+        const clampedX = Math.max(0, Math.min(scrub.maxX, relCenter));
+        const pct = (clampedX / scrub.pillW) * 100;
+        const vel = Math.min(0.08, Math.abs(e.clientX - scrub.lastX) * 0.004);
+        scrub.lastX = e.clientX;
+        thumb.style.transform = `translate3d(${pct}%, 0, 0) scaleX(${(1.06 + vel).toFixed(3)}) scaleY(${(0.95 - vel * 0.3).toFixed(3)})`;
+
+        const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.round(clampedX / scrub.pillW)));
+        if (idx !== scrub.previewIdx) {
+          scrub.previewIdx = idx;
+          setPreviewTab(idx);
+          if (navigator.vibrate) { try { navigator.vibrate(6); } catch (_) {} }
+        }
+      }
+
+      function onEnd(e) {
+        if (!scrub || (e.pointerId !== undefined && e.pointerId !== scrub.pointerId)) return;
+        const s = scrub;
+        scrub = null;
+        try { track.releasePointerCapture?.(s.pointerId); } catch (_) {}
+        thumb.classList.remove('is-scrubbing');
+
+        if (s.moved) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+          const targetTab = TAB_ORDER[s.previewIdx] || activeTab;
+          if (targetTab === 'itinerary' && typeof openActiveHeroSlideDay === 'function') {
+            openActiveHeroSlideDay();
+          } else {
+            switchTab(targetTab);
+          }
+          // Snap cleanly even if staying on same tab
+          thumb.style.transform = `translate3d(${s.previewIdx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
+        }
+      }
+
+      track.addEventListener('pointerdown', onStart);
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+      track.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    })();
+
+    function getActiveTabScrollTarget() {
+      const panel = document.getElementById(`tab-${activeTab}`);
+      if (!panel) return { panel: null, y: 0, targetTop: 0, distFromBottom: 0 };
+      const max = Math.max(0, panel.scrollHeight - panel.clientHeight);
+      const y = panel.scrollTop;
+      return { panel, y, targetTop: max, distFromBottom: Math.max(0, max - y) };
+    }
+
+    /* Smooth scroll strictly to the bottom of the CURRENT active page */
+    function scrollPageToBottom() {
+      const btn = document.getElementById('scrollToBottomBtn');
+      if (btn) btn.classList.add('is-hidden');
+      const { panel, targetTop } = getActiveTabScrollTarget();
+      if (panel) panel.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
+
+    /* Gradual dock shrink-on-scroll + active-page scroll-to-bottom button */
+    (function initNavScrollShrink() {
+      const dock = document.getElementById('bottomNavDock');
+      const btn = document.getElementById('scrollToBottomBtn');
+      if (!dock) return;
+
+      const lastScrollMap = {};
+      let ticking = false;
+
+      function updateScrollUI() {
+        const { y, targetTop, distFromBottom } = getActiveTabScrollTarget();
+        const prev = lastScrollMap[activeTab] ?? y;
+        const delta = y - prev;
+
+        if (y <= 36) {
+          dock.classList.remove('is-compact');
+        } else if (delta > 8 && y > 68) {
+          dock.classList.add('is-compact');
+        } else if (delta < -8) {
+          dock.classList.remove('is-compact');
+        }
+
+        if (btn) {
+          btn.classList.toggle('dock-compact', dock.classList.contains('is-compact'));
+          const shouldShow = targetTop > 120 && distFromBottom > 100;
+          btn.classList.toggle('is-hidden', !shouldShow);
+        }
+
+        lastScrollMap[activeTab] = y;
+      }
+
+      function handleScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          updateScrollUI();
+        });
+      }
+
+      TAB_ORDER.forEach((t) => {
+        const p = document.getElementById(`tab-${t}`);
+        if (p) p.addEventListener('scroll', handleScroll, { passive: true });
+      });
+      window.addEventListener('resize', handleScroll, { passive: true });
+      window.updateScrollDownBtn = () => requestAnimationFrame(updateScrollUI);
+      setTimeout(updateScrollUI, 180);
+    })();
+
+    /* Single GPU-composited 4-panel filmstrip swipe — zero overlap, zero reflow, subtle bounce */
+    (function initPageSwipeNav() {
+      const main = document.getElementById('mainContent');
+      const track = document.getElementById('tabCarouselTrack');
+      const thumb = document.getElementById('nav-pill-thumb');
+      const dock = document.getElementById('bottomNavDock');
+      if (!main || !track) return;
+
+      const SPRING_EASE = 'transform 380ms cubic-bezier(0.22, 1.07, 0.36, 1)';
+      let swipe = null;
+      let moveRaf = null;
+
+      function hasOpenModal() {
+        return Boolean(document.querySelector('[id$="Modal"]:not(.hidden)'));
+      }
+
+      function shouldIgnoreStart(target) {
+        if (!target || typeof target.closest !== 'function') return false;
+        if (target.closest('#bottomNavDock, #scrollToBottomBtn, input, textarea, select')) return true;
+        if (target.closest('.activity-card-draggable, .activity-swipe-wrap, [data-drag-handle="1"]')) return true;
+        if (target.closest('#homeDestinationsCarousel, #exploreFilterPills, #dayFilterPills, .overflow-x-auto')) return true;
+        return false;
+      }
+
+      function applyFrame() {
+        moveRaf = null;
+        if (!swipe || !swipe.engaged || swipe.aborted) return;
+        const dx = swipe.lastX - swipe.startX;
+        const w = swipe.width;
+        const base = -swipe.idx * w;
+        const minX = -(TAB_ORDER.length - 1) * w;
+        const maxX = 0;
+
+        let targetX = base + dx;
+        if (targetX > maxX) targetX = maxX + (targetX - maxX) * 0.25;
+        if (targetX < minX) targetX = minX + (targetX - minX) * 0.25;
+
+        track.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
+
+        if (thumb) {
+          const tabFloat = Math.max(0, Math.min(TAB_ORDER.length - 1, -targetX / w));
+          const stretch = 1 + Math.min(0.08, Math.abs(dx / w) * 0.14);
+          thumb.style.transform = `translate3d(${(tabFloat * 100).toFixed(2)}%, 0, 0) scaleX(${stretch.toFixed(3)}) scaleY(0.96)`;
+        }
+      }
+
+      function onTouchStart(e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (hasOpenModal()) return;
+        if (typeof isDraggingActivity !== 'undefined' && isDraggingActivity) return;
+        if (shouldIgnoreStart(e.target)) return;
+
+        const t = e.touches[0];
+        swipe = {
+          startX: t.clientX,
+          startY: t.clientY,
+          lastX: t.clientX,
+          lastTime: performance.now(),
+          velocityX: 0,
+          width: main.clientWidth || window.innerWidth,
+          idx: Math.max(0, TAB_ORDER.indexOf(activeTab)),
+          engaged: false,
+          aborted: false,
+        };
+      }
+
+      function onTouchMove(e) {
+        if (!swipe || swipe.aborted || !e.touches || e.touches.length !== 1) return;
+        if (typeof isDraggingActivity !== 'undefined' && isDraggingActivity) {
+          cancelSwipe();
+          return;
+        }
+        const t = e.touches[0];
+        const dx = t.clientX - swipe.startX;
+        const dy = t.clientY - swipe.startY;
+        const now = performance.now();
+        const dt = Math.max(1, now - swipe.lastTime);
+        swipe.velocityX = (t.clientX - swipe.lastX) / dt;
+        swipe.lastX = t.clientX;
+        swipe.lastTime = now;
+
+        if (!swipe.engaged) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+            swipe.aborted = true;
+            return;
+          }
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+          swipe.engaged = true;
+          track.style.transition = 'none';
+          if (thumb) thumb.classList.add('is-scrubbing');
+          if (dock) dock.classList.remove('is-compact');
+        }
+
+        if (e.cancelable) e.preventDefault();
+        if (!moveRaf) moveRaf = requestAnimationFrame(applyFrame);
+      }
+
+      function cancelSwipe() {
+        if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = null; }
+        if (!swipe) return;
+        const idx = swipe.idx;
+        swipe = null;
+        track.style.transition = SPRING_EASE;
+        track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+        if (thumb) {
+          thumb.classList.remove('is-scrubbing');
+          thumb.style.transform = `translate3d(${idx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
+        }
+      }
+
+      function onTouchEnd() {
+        if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = null; }
+        if (!swipe) return;
+        const s = swipe;
+        swipe = null;
+        if (!s.engaged || s.aborted) return;
+
+        const dx = s.lastX - s.startX;
+        const fastFlick = Math.abs(s.velocityX) > 0.28 && Math.abs(dx) > 28;
+        let nextIdx = s.idx;
+        if (dx < 0 && (Math.abs(dx) >= s.width * 0.2 || fastFlick)) {
+          nextIdx = Math.min(TAB_ORDER.length - 1, s.idx + 1);
+        } else if (dx > 0 && (Math.abs(dx) >= s.width * 0.2 || fastFlick)) {
+          nextIdx = Math.max(0, s.idx - 1);
+        }
+
+        if (thumb) thumb.classList.remove('is-scrubbing');
+        track.style.transition = SPRING_EASE;
+        track.style.transform = `translate3d(${-nextIdx * 100}%, 0, 0)`;
+
+        if (nextIdx !== s.idx) {
+          switchTab(TAB_ORDER[nextIdx], { fromSwipe: true });
+        } else if (thumb) {
+          thumb.style.transform = `translate3d(${s.idx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
+        }
+      }
+
+      main.addEventListener('touchstart', onTouchStart, { passive: true });
+      main.addEventListener('touchmove', onTouchMove, { passive: false });
+      main.addEventListener('touchend', onTouchEnd, { passive: true });
+      main.addEventListener('touchcancel', cancelSwipe, { passive: true });
+    })();
 
     function jumpToExploreCategory(cat, queryText) {
       activeExploreCategory = cat;
@@ -4347,6 +5698,202 @@
       renderDocs();
     }
 
+    let previewZoom = 1;
+    let previewPdfDoc = null;
+    let previewIsImage = false;
+    let previewBlobRef = null;
+    let previewFileName = '';
+
+    let pdfJsLoadPromise = null;
+    function loadPdfJsOnce() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfJsLoadPromise) return pdfJsLoadPromise;
+      pdfJsLoadPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        const done = (err, lib) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (err) {
+            pdfJsLoadPromise = null;
+            reject(err);
+          } else {
+            resolve(lib);
+          }
+        };
+        const timer = setTimeout(() => done(new Error('PDF.js load timeout')), 4000);
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            done(null, window.pdfjsLib);
+          } else {
+            done(new Error('PDF.js unavailable'));
+          }
+        };
+        s.onerror = () => done(new Error('Failed to load PDF.js'));
+        document.head.appendChild(s);
+      });
+      return pdfJsLoadPromise;
+    }
+
+    function updatePreviewZoomUI() {
+      const lbl = document.getElementById('previewZoomLabel');
+      if (lbl) lbl.textContent = Math.round(previewZoom * 100) + '%';
+    }
+
+    async function renderPreviewPdfPages() {
+      const body = document.getElementById('filePreviewBody');
+      if (!previewPdfDoc || !body) return;
+      const cs = window.getComputedStyle(body);
+      const padX = (parseFloat(cs.paddingLeft) || 12) + (parseFloat(cs.paddingRight) || 12);
+      const availW = Math.max(220, (body.clientWidth || Math.min(window.innerWidth - 32, 860)) - padX - 4);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Keep pages centered at <=100%, left-aligned when zoomed in so left edge is never clipped
+      body.style.alignItems = previewZoom > 1 ? 'flex-start' : 'center';
+      body.innerHTML = '';
+      for (let pageNum = 1; pageNum <= previewPdfDoc.numPages; pageNum++) {
+        const page = await previewPdfDoc.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitScale = availW / baseViewport.width;
+        const viewport = page.getViewport({ scale: fitScale * previewZoom });
+        const renderW = Math.floor(viewport.width);
+        const renderH = Math.floor(viewport.height);
+        const wrap = document.createElement('div');
+        wrap.className = 'bg-white rounded-lg shadow-md overflow-hidden shrink-0 border border-bdr';
+        wrap.style.width = renderW + 'px';
+        wrap.style.maxWidth = previewZoom <= 1 ? '100%' : 'none';
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(renderW * dpr);
+        canvas.height = Math.floor(renderH * dpr);
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.maxWidth = previewZoom <= 1 ? '100%' : 'none';
+        canvas.style.display = 'block';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        wrap.appendChild(canvas);
+        body.appendChild(wrap);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+      const info = document.getElementById('previewPageInfo');
+      if (info) info.textContent = previewPdfDoc.numPages + (previewPdfDoc.numPages === 1 ? ' page' : ' pages');
+    }
+
+    function applyPreviewImageZoom() {
+      const img = document.getElementById('previewZoomImage');
+      const body = document.getElementById('filePreviewBody');
+      if (!img || !body) return;
+      if (previewZoom <= 1) {
+        img.style.width = (previewZoom * 100) + '%';
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+      } else {
+        img.style.maxWidth = 'none';
+        img.style.width = Math.round((body.clientWidth - 24) * previewZoom) + 'px';
+        img.style.height = 'auto';
+      }
+    }
+
+    function applyPreviewFallbackZoom() {
+      const iframe = document.getElementById('previewFallbackIframe');
+      const wrap = document.getElementById('previewFallbackWrap');
+      const body = document.getElementById('filePreviewBody');
+      if (!iframe || !wrap || !body) return;
+      body.style.alignItems = previewZoom > 1 ? 'flex-start' : 'center';
+      if (previewZoom <= 1) {
+        wrap.style.width = Math.round(previewZoom * 100) + '%';
+        wrap.style.maxWidth = '100%';
+        wrap.style.height = Math.round(Math.max(55, 72 * previewZoom)) + 'vh';
+      } else {
+        wrap.style.maxWidth = 'none';
+        wrap.style.width = Math.round(Math.max(280, body.clientWidth - 24) * previewZoom) + 'px';
+        wrap.style.height = Math.round(72 * previewZoom) + 'vh';
+      }
+    }
+
+    async function adjustPreviewZoom(delta) {
+      previewZoom = Math.max(0.5, Math.min(3, Math.round((previewZoom + delta) * 100) / 100));
+      updatePreviewZoomUI();
+      if (previewPdfDoc) {
+        await renderPreviewPdfPages();
+      } else if (previewIsImage) {
+        applyPreviewImageZoom();
+      } else if (document.getElementById('previewFallbackIframe')) {
+        applyPreviewFallbackZoom();
+      }
+    }
+
+    async function resetPreviewZoom() {
+      previewZoom = 1;
+      updatePreviewZoomUI();
+      if (previewPdfDoc) {
+        await renderPreviewPdfPages();
+      } else if (previewIsImage) {
+        applyPreviewImageZoom();
+      } else if (document.getElementById('previewFallbackIframe')) {
+        applyPreviewFallbackZoom();
+      }
+    }
+
+    async function downloadCurrentPreviewFile(e) {
+      if (e) e.preventDefault();
+      if (!currentPreviewUrl) {
+        if (typeof showDocToast === 'function') showDocToast('No file loaded to download.');
+        return false;
+      }
+      const fileName = previewFileName || 'vietnam-2027-file';
+      const triggerBlobDownload = (blobObj) => {
+        const objUrl = URL.createObjectURL(blobObj);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = fileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      };
+
+      try {
+        let blobToSave = previewBlobRef;
+        if (!blobToSave) {
+          if (typeof showDocToast === 'function') showDocToast('Preparing download…');
+          const resp = await fetch(currentPreviewUrl, { mode: 'cors' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          blobToSave = await resp.blob();
+          previewBlobRef = blobToSave;
+        }
+
+        // On iOS / touch devices, Web Share API handles saving PDFs/images reliably to Files/Photos
+        const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS && navigator.share && navigator.canShare) {
+          try {
+            const fileObj = new File([blobToSave], fileName, { type: blobToSave.type || 'application/octet-stream' });
+            if (navigator.canShare({ files: [fileObj] })) {
+              await navigator.share({ files: [fileObj], title: fileName });
+              return false;
+            }
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') return false;
+            // Fall through to standard download link
+          }
+        }
+
+        triggerBlobDownload(blobToSave);
+        if (typeof showDocToast === 'function') showDocToast('Downloading ' + fileName);
+      } catch (err) {
+        console.warn('Direct download fallback:', err);
+        // Cross-origin fallback: open the raw file URL in a new tab so the user can save directly
+        window.open(currentPreviewUrl, '_blank', 'noopener,noreferrer');
+        if (typeof showDocToast === 'function') showDocToast('Open the app directly in your browser if download is blocked.');
+      }
+      return false;
+    }
+
     async function previewDocFile(id) {
       const doc = docsState.find(d => d.id === id);
       if (!doc || !doc.fileName) return;
@@ -4360,29 +5907,75 @@
         showDocToast('File not found on this device — re-attach it in Edit.');
         return;
       }
+
+      previewZoom = 1;
+      previewPdfDoc = null;
+      previewIsImage = false;
+      previewBlobRef = blob || null;
+      previewFileName = doc.fileName;
+      updatePreviewZoomUI();
+
       document.getElementById('filePreviewTitle').textContent = doc.fileName;
+      const metaEl = document.getElementById('filePreviewMeta');
+      if (metaEl) metaEl.textContent = doc.category ? (doc.category + (doc.ref ? ' · Ref: ' + doc.ref : '')) : '';
+      const info = document.getElementById('previewPageInfo');
+      if (info) info.textContent = '';
+
       const dl = document.getElementById('filePreviewDownload');
       dl.href = currentPreviewUrl;
       dl.download = doc.fileName;
+
       const body = document.getElementById('filePreviewBody');
-      if ((doc.fileType || '').startsWith('image/')) {
-        body.innerHTML = `<img src="${currentPreviewUrl}" alt="${doc.fileName}" class="max-h-[75vh] w-auto rounded-xl shadow" />`;
-      } else if ((doc.fileType || '').includes('pdf') || doc.fileName.toLowerCase().endsWith('.pdf')) {
-        body.innerHTML = `<iframe src="${currentPreviewUrl}" class="w-full h-[72vh] rounded-xl bg-surface border border-bdr"></iframe>`;
-      } else {
-        body.innerHTML = `<div class="p-8 text-center space-y-2"><p class="text-sm font-bold text-charcoal">${doc.fileName}</p><p class="text-xs text-slateMuted">Tap Download to open this file.</p></div>`;
-      }
-      document.getElementById('filePreviewModal').classList.remove('hidden');
+      const modal = document.getElementById('filePreviewModal');
+      modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+
+      const isImg = (doc.fileType || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(doc.fileName);
+      const isPdf = (doc.fileType || '').includes('pdf') || /\.pdf$/i.test(doc.fileName);
+
+      if (isImg) {
+        previewIsImage = true;
+        body.innerHTML = `<img id="previewZoomImage" src="${currentPreviewUrl}" alt="${doc.fileName}" class="w-full max-w-full h-auto object-contain rounded-xl shadow bg-white" />`;
+        if (info) info.textContent = 'Image';
+      } else if (isPdf) {
+        body.innerHTML = `<p class="text-xs font-semibold text-slateMuted py-10">Loading full PDF preview…</p>`;
+        try {
+          const pdfjsLib = await loadPdfJsOnce();
+          const source = blob
+            ? { data: await blob.arrayBuffer() }
+            : { url: doc.remoteUrl, withCredentials: false };
+          previewPdfDoc = await pdfjsLib.getDocument(source).promise;
+          await renderPreviewPdfPages();
+        } catch (err) {
+          console.warn('PDF.js fallback to iframe:', err);
+          body.style.alignItems = 'stretch';
+          body.innerHTML = `
+            <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-soft border border-bdr text-[11px] font-semibold text-charcoal shrink-0">
+              <span>Showing native viewer</span>
+              <a href="${currentPreviewUrl}" target="_blank" rel="noopener" class="text-tealPrimary font-bold underline">Open full PDF</a>
+            </div>
+            <div id="previewFallbackWrap" class="w-full shrink-0 transition-all duration-150" style="height: 72vh;">
+              <iframe id="previewFallbackIframe" src="${currentPreviewUrl}" class="w-full h-full rounded-xl bg-white border border-bdr"></iframe>
+            </div>`;
+          applyPreviewFallbackZoom();
+          if (info) info.textContent = 'PDF';
+        }
+      } else {
+        body.innerHTML = `<div class="text-center py-12 space-y-2"><p class="text-sm font-bold text-charcoal">Preview not supported for this file type.</p><p class="text-xs text-slateMuted">Tap Download to open it on your device.</p></div>`;
+      }
     }
 
     function closeFilePreview() {
-      document.getElementById('filePreviewModal')?.classList.add('hidden');
-      document.body.style.overflow = '';
-      if (currentPreviewUrl) {
+      document.getElementById('filePreviewModal').classList.add('hidden');
+      document.getElementById('filePreviewBody').innerHTML = '';
+      previewPdfDoc = null;
+      previewIsImage = false;
+      previewBlobRef = null;
+      if (currentPreviewUrl && currentPreviewUrl.startsWith('blob:')) {
         URL.revokeObjectURL(currentPreviewUrl);
-        currentPreviewUrl = null;
       }
+      currentPreviewUrl = null;
+      document.body.style.overflow = '';
     }
 
     if (document.readyState === 'loading') {
@@ -4398,7 +5991,14 @@
      * ========================================================================= */
     // Optional: Paste your Firebase web config object here before sharing the file
     // so everyone in your group connects automatically without pasting config.
-    const DEFAULT_FIREBASE_CONFIG = null;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDgSqjZK0A5ZhzeUrAdgA3JRjUsj7DO5KA",
+      authDomain: "vietnam-2027-2a8a4.firebaseapp.com",
+      projectId: "vietnam-2027-2a8a4",
+      storageBucket: "vietnam-2027-2a8a4.firebasestorage.app",
+      messagingSenderId: "620331481475",
+      appId: "1:620331481475:web:b7fe89e855b20f04f2deb6"
+    };
 
     const THEME_STORAGE_KEY = 'wander_vn2027_theme';
     const FB_CFG_STORAGE_KEY = 'wander_vn2027_firebase_cfg';
@@ -4427,6 +6027,7 @@
         else if (DEFAULT_FIREBASE_CONFIG) cfgEl.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       }
       updateThemeUI();
+      if (typeof updateDeletedCountBadge === 'function') updateDeletedCountBadge();
     }
 
     function closeSettingsModal() {
@@ -4435,25 +6036,65 @@
       document.body.style.overflow = '';
     }
 
-    /* --- Theme (Light / Dark) --- */
+    /* --- Theme (System / Light / Dark, synced live with OS settings) --- */
+    const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function getThemePreference() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      return (saved === 'light' || saved === 'dark') ? saved : 'system';
+    }
+
+    function syncThemeMeta(isDark) {
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', isDark ? '#141A18' : '#FBF6EC');
+      const statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (statusMeta) statusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+    }
+
     function applyTheme(mode) {
-      const isDark = mode === 'dark';
+      if (mode === 'system') {
+        localStorage.removeItem(THEME_STORAGE_KEY);
+      } else {
+        localStorage.setItem(THEME_STORAGE_KEY, mode === 'dark' ? 'dark' : 'light');
+      }
+      const pref = getThemePreference();
+      const isDark = pref === 'dark' || (pref === 'system' && Boolean(systemDarkQuery && systemDarkQuery.matches));
       document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      syncThemeMeta(isDark);
       updateThemeUI();
     }
 
     function updateThemeUI() {
+      const pref = getThemePreference();
       const isDark = document.documentElement.classList.contains('dark');
       const label = document.getElementById('themeStatusLabel');
       const btn = document.getElementById('themeToggleBtn');
-      if (label) label.textContent = isDark ? 'Dark mode active' : 'Light mode active';
-      if (btn) btn.textContent = isDark ? 'Switch to Light' : 'Switch to Dark';
+      if (label) {
+        label.textContent = pref === 'system'
+          ? `System (${isDark ? 'Dark' : 'Light'})`
+          : (isDark ? 'Dark' : 'Light');
+      }
+      if (btn) {
+        if (pref === 'system') btn.textContent = 'Light';
+        else if (pref === 'light') btn.textContent = 'Dark';
+        else btn.textContent = 'System';
+      }
     }
 
     function toggleThemeMode() {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
+      const pref = getThemePreference();
+      const next = pref === 'system' ? 'light' : (pref === 'light' ? 'dark' : 'system');
+      applyTheme(next);
+    }
+
+    if (systemDarkQuery && typeof systemDarkQuery.addEventListener === 'function') {
+      systemDarkQuery.addEventListener('change', (e) => {
+        if (getThemePreference() === 'system') {
+          document.documentElement.classList.toggle('dark', e.matches);
+          syncThemeMeta(e.matches);
+          updateThemeUI();
+        }
+      });
     }
 
     /* --- Currency Converter (PHP <-> VND) --- */
@@ -4655,9 +6296,14 @@
             if (!snap.exists) return;
             const data = snap.data();
             if (!data || data.updatedBy === CLIENT_ID) return;
+            if (typeof isDraggingActivity !== 'undefined' && isDraggingActivity) return;
+            if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined' && data.updatedAt <= lastLocalItineraryAt) return;
             if (Array.isArray(data.days) && data.days.length > 0) {
+              if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined') {
+                lastLocalItineraryAt = Math.max(lastLocalItineraryAt, data.updatedAt);
+              }
               fbApplyingRemote = true;
-              itineraryDays = data.days;
+              itineraryDays = data.days.map((d) => ({ ...d, photo: typeof resolveDayPhoto === 'function' ? resolveDayPhoto(d) : d.photo }));
               localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
               if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
               if (typeof renderDayFilterPills === 'function') renderDayFilterPills();
@@ -4685,6 +6331,24 @@
               fbApplyingRemote = false;
             }
           }, (err) => console.warn('Favorites sync error:', err))
+        );
+
+        // 2b. Live listener for Recently Deleted activities bin
+        fbUnsubs.push(
+          tripRef.collection('state').doc('deleted').onSnapshot((snap) => {
+            if (!snap.exists) return;
+            const data = snap.data();
+            if (!data || data.updatedBy === CLIENT_ID) return;
+            if (Array.isArray(data.items)) {
+              fbApplyingRemote = true;
+              deletedActivities = data.items;
+              localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedActivities));
+              if (typeof updateDeletedCountBadge === 'function') updateDeletedCountBadge();
+              const modalOpen = !document.getElementById('deletedModal')?.classList.contains('hidden');
+              if (modalOpen && typeof renderDeletedActivitiesList === 'function') renderDeletedActivitiesList();
+              fbApplyingRemote = false;
+            }
+          }, (err) => console.warn('Deleted bin sync error:', err))
         );
 
         // 3. Live listener for Files / Docs metadata
@@ -4748,10 +6412,23 @@
         await fbDb.collection('trips').doc(getFbRoom()).collection('state').doc('itinerary').set({
           days: itineraryDays,
           updatedBy: CLIENT_ID,
-          updatedAt: Date.now(),
+          updatedAt: (typeof lastLocalItineraryAt !== 'undefined' && lastLocalItineraryAt) ? lastLocalItineraryAt : Date.now(),
         });
       } catch (err) {
         console.warn('pushItinerary error:', err);
+      }
+    }
+
+    async function pushDeletedToFirebase() {
+      if (!fbConnected || !fbDb || fbApplyingRemote) return;
+      try {
+        await fbDb.collection('trips').doc(getFbRoom()).collection('state').doc('deleted').set({
+          items: deletedActivities,
+          updatedBy: CLIENT_ID,
+          updatedAt: Date.now(),
+        });
+      } catch (err) {
+        console.warn('pushDeleted error:', err);
       }
     }
 
@@ -4818,13 +6495,297 @@
       if (typeof showDocToast === 'function') showDocToast('All trip data synced to group room.');
     }
 
+    /* --- Drag-and-hold swipe-down-to-close for all modals --- */
+    function initModalSwipeDismiss() {
+      const MODAL_CLOSE_MAP = {
+        detailModal: () => typeof closeModal === 'function' && closeModal(),
+        activityModal: () => typeof closeActivityModal === 'function' && closeActivityModal(),
+        flightsModal: () => typeof closeFlightsModal === 'function' && closeFlightsModal(),
+        docModal: () => typeof closeDocModal === 'function' && closeDocModal(),
+        filePreviewModal: () => typeof closeFilePreview === 'function' && closeFilePreview(),
+        settingsModal: () => typeof closeSettingsModal === 'function' && closeSettingsModal(),
+        accomsModal: () => typeof closeAccomsModal === 'function' && closeAccomsModal(),
+        deletedModal: () => typeof closeDeletedActivitiesModal === 'function' && closeDeletedActivitiesModal(),
+      };
+
+      const MODAL_IDS = Object.keys(MODAL_CLOSE_MAP);
+      const INTERACTIVE_RE = 'input, textarea, select, [type="range"], [contenteditable="true"]';
+
+      // Inject a subtle drag-handle pill on every modal sheet (mobile only via CSS)
+      function ensureGrabbers() {
+        MODAL_IDS.forEach((id) => {
+          const modal = document.getElementById(id);
+          if (!modal) return;
+          const sheet = modal.querySelector('.modal-sheet');
+          if (!sheet || sheet.querySelector('.modal-sheet-grabber')) return;
+          const grabber = document.createElement('div');
+          grabber.className = 'modal-sheet-grabber' + (id === 'detailModal' ? ' modal-sheet-grabber--photo' : '');
+          grabber.setAttribute('aria-hidden', 'true');
+          sheet.prepend(grabber);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ensureGrabbers);
+      } else {
+        ensureGrabbers();
+      }
+      // Run once more after full parse so #deletedModal below this script is guaranteed present
+      window.addEventListener('load', ensureGrabbers, { once: true });
+
+      function getScrollableAncestor(target, stopAt) {
+        let el = target && target.nodeType === 1 ? target : null;
+        while (el && el !== stopAt) {
+          const style = window.getComputedStyle(el);
+          const oy = style.overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+            return el;
+          }
+          el = el.parentElement;
+        }
+        return null;
+      }
+
+      function clearSheetStyles(sheet, backdrop) {
+        if (sheet) {
+          sheet.classList.remove('is-dragging-dismiss');
+          sheet.style.transition = '';
+          sheet.style.transform = '';
+          sheet.style.animation = '';
+        }
+        if (backdrop) {
+          backdrop.style.transition = '';
+          backdrop.style.opacity = '';
+          backdrop.style.animation = '';
+        }
+      }
+
+      let active = null;
+      let closingTimer = null;
+      let springResetTimer = null;
+      let suppressClickUntil = 0;
+
+      document.addEventListener('click', (e) => {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      // Watch modal hidden-class changes so inline animation:'none' is cleared whenever a modal closes
+      // (whether by swipe, X button, or backdrop tap), keeping the next open animation fresh.
+      if (typeof MutationObserver !== 'undefined') {
+        const mo = new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            const el = m.target;
+            if (el.classList && el.classList.contains('hidden')) {
+              clearSheetStyles(el.querySelector('.modal-sheet'), el.querySelector('.modal-backdrop'));
+            }
+          }
+        });
+        const attachObservers = () => {
+          MODAL_IDS.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+          });
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', attachObservers);
+        } else {
+          attachObservers();
+        }
+        window.addEventListener('load', attachObservers, { once: true });
+      }
+
+      document.addEventListener('touchstart', (e) => {
+        if (closingTimer || e.touches.length !== 1) return;
+        if (springResetTimer) {
+          clearTimeout(springResetTimer);
+          springResetTimer = null;
+        }
+        const sheet = e.target.closest('.modal-sheet');
+        if (!sheet) return;
+        const modal = sheet.closest('[id]');
+        if (!modal || !MODAL_CLOSE_MAP[modal.id] || modal.classList.contains('hidden')) return;
+        if (e.target.closest(INTERACTIVE_RE)) return;
+
+        // Only allow drag from the sheet header/non-scrolling area, or a scrollable body sitting at top
+        const scrollEl = getScrollableAncestor(e.target, sheet);
+        if (scrollEl && scrollEl.scrollTop > 2) return;
+
+        // Also ensure user isn't dragging inside the zoomed PDF/image preview pan area when scrolled down
+        const t = e.touches[0];
+        active = {
+          modalId: modal.id,
+          modal,
+          sheet,
+          backdrop: modal.querySelector('.modal-backdrop'),
+          scrollEl,
+          startX: t.clientX,
+          startY: t.clientY,
+          lastY: t.clientY,
+          maxDy: 0,
+          dy: 0,
+          engaged: false,
+          rejected: false,
+          rafId: null,
+          samples: [{ y: t.clientY, t: performance.now() }],
+        };
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!active || active.rejected) return;
+        if (e.touches.length !== 1) {
+          // Pinch or multi-touch -> cancel swipe dismiss cleanly
+          if (active.engaged) finishDrag(true);
+          else active = null;
+          return;
+        }
+
+        const t = e.touches[0];
+        const dx = t.clientX - active.startX;
+        const dy = t.clientY - active.startY;
+        const now = performance.now();
+
+        if (!active.engaged) {
+          const absX = Math.abs(dx);
+          const absY = Math.abs(dy);
+          if (absX < 7 && absY < 7) return;
+
+          // If user drags upward or primarily sideways, hand control back to normal scroll/interaction
+          if (dy <= 0 || absX > absY * 0.9) {
+            active.rejected = true;
+            return;
+          }
+          // Re-check scrollTop right when downward drag begins
+          if (active.scrollEl && active.scrollEl.scrollTop > 2) {
+            active.rejected = true;
+            return;
+          }
+
+          active.engaged = true;
+          active.sheet.classList.add('is-dragging-dismiss');
+          active.sheet.style.animation = 'none';
+          active.sheet.style.transition = 'none';
+          if (active.backdrop) {
+            active.backdrop.style.animation = 'none';
+            active.backdrop.style.transition = 'none';
+          }
+        }
+
+        e.preventDefault();
+        active.dy = dy;
+        active.lastY = t.clientY;
+        if (dy > active.maxDy) active.maxDy = dy;
+
+        active.samples.push({ y: t.clientY, t: now });
+        // Keep only the last 120ms so pausing/holding drops velocity to ~0
+        while (active.samples.length > 1 && now - active.samples[0].t > 120) {
+          active.samples.shift();
+        }
+
+        if (!active.rafId) {
+          active.rafId = requestAnimationFrame(() => {
+            if (!active) return;
+            active.rafId = null;
+            const rawDy = active.dy;
+            // Subtle rubber-band if dragged back up above origin
+            const visualY = rawDy >= 0 ? rawDy : Math.max(-16, rawDy * 0.14);
+            const h = Math.max(240, active.sheet.getBoundingClientRect().height || window.innerHeight * 0.7);
+            const progress = Math.max(0, Math.min(1, visualY / (h * 0.75)));
+
+            active.sheet.style.transform = `translate3d(0, ${visualY.toFixed(1)}px, 0)`;
+            if (active.backdrop) {
+              active.backdrop.style.opacity = String(Math.max(0.12, 1 - progress * 0.88).toFixed(3));
+            }
+          });
+        }
+      }, { passive: false });
+
+      function finishDrag(forceCancel) {
+        if (!active) return;
+        const st = active;
+        active = null;
+        if (st.rafId) {
+          cancelAnimationFrame(st.rafId);
+          st.rafId = null;
+        }
+        if (!st.engaged) return;
+
+        if (st.maxDy > 12) {
+          suppressClickUntil = Date.now() + 280;
+        }
+
+        const now = performance.now();
+        // Trim stale samples if user held still before lifting
+        while (st.samples.length > 1 && now - st.samples[0].t > 120) {
+          st.samples.shift();
+        }
+        let velocityY = 0;
+        if (st.samples.length >= 2) {
+          const first = st.samples[0];
+          const last = st.samples[st.samples.length - 1];
+          const dt = Math.max(1, last.t - first.t);
+          // Also check how long since last movement — holding still zeros out flick velocity
+          if (now - last.t < 90) {
+            velocityY = (last.y - first.y) / dt;
+          }
+        }
+
+        const sheetH = Math.max(240, st.sheet.getBoundingClientRect().height || window.innerHeight * 0.7);
+        const distanceThreshold = Math.min(210, Math.max(120, sheetH * 0.28));
+        const shouldClose = !forceCancel && (
+          st.dy >= distanceThreshold ||
+          (velocityY > 0.65 && st.dy > 55)
+        );
+
+        st.sheet.classList.remove('is-dragging-dismiss');
+
+        if (shouldClose) {
+          const exitY = Math.max(window.innerHeight, sheetH + 40);
+          st.sheet.style.transition = 'transform 260ms cubic-bezier(0.4, 0, 0.9, 0.45)';
+          st.sheet.style.transform = `translate3d(0, ${exitY}px, 0)`;
+          if (st.backdrop) {
+            st.backdrop.style.transition = 'opacity 230ms ease';
+            st.backdrop.style.opacity = '0';
+          }
+          closingTimer = setTimeout(() => {
+            closingTimer = null;
+            const closer = MODAL_CLOSE_MAP[st.modalId];
+            if (closer) closer();
+            clearSheetStyles(st.sheet, st.backdrop);
+          }, 270);
+        } else {
+          // Springy bouncy snap back to open position
+          st.sheet.style.transition = 'transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+          st.sheet.style.transform = 'translate3d(0, 0, 0)';
+          if (st.backdrop) {
+            st.backdrop.style.transition = 'opacity 320ms ease';
+            st.backdrop.style.opacity = '1';
+          }
+          springResetTimer = setTimeout(() => {
+            springResetTimer = null;
+            // Keep animation: 'none' while modal remains open so sheetUp/fadeIn never replay
+            if (!active) {
+              st.sheet.style.transition = '';
+              st.sheet.style.transform = '';
+              if (st.backdrop) {
+                st.backdrop.style.transition = '';
+                st.backdrop.style.opacity = '';
+              }
+            }
+          }, 480);
+        }
+      }
+
+      document.addEventListener('touchend', () => finishDrag(false), { passive: true });
+      document.addEventListener('touchcancel', () => finishDrag(true), { passive: true });
+    }
+
     // Boot saved theme & Firebase config on load
     (function bootSettingsAndSync() {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-      updateThemeUI();
+      applyTheme(getThemePreference());
+      initModalSwipeDismiss();
       const savedCfgRaw = localStorage.getItem(FB_CFG_STORAGE_KEY);
       const savedCfg = savedCfgRaw ? parseFirebaseConfig(savedCfgRaw) : DEFAULT_FIREBASE_CONFIG;
       if (savedCfg) {
@@ -4832,6 +6793,28 @@
       }
     })();
   </script>
+
+
+  <!-- Recently Deleted Activities Modal -->
+  <div id="deletedModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="modal-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDeletedActivitiesModal()"></div>
+    <div class="modal-sheet relative z-10 w-full max-w-[480px] max-h-[82dvh] bg-surface rounded-t-[28px] md:rounded-[28px] border border-bdr shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 pt-5 pb-3 border-b border-bdr flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-charcoal">Recently Deleted</h2>
+          <p class="text-[11px] text-slateMuted font-medium mt-0.5">Restore anytime or delete permanently.</p>
+        </div>
+        <button type="button" onclick="closeDeletedActivitiesModal()" class="w-8 h-8 rounded-full bg-soft text-charcoal flex items-center justify-center hover:bg-bdr transition" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="deletedActivitiesList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <div id="deletedModalFooter" class="px-5 py-3.5 border-t border-bdr flex items-center justify-between gap-3">
+        <button type="button" onclick="closeDeletedActivitiesModal()" class="px-4 py-2 rounded-xl bg-soft text-charcoal text-xs font-bold hover:bg-bdr/70 transition">Done</button>
+        <button id="emptyDeletedBtn" type="button" onclick="handleEmptyDeletedClick()" class="px-4 py-2 rounded-xl bg-accent/10 border border-accent/40 text-accent text-xs font-bold hover:bg-accent hover:text-onPrimary transition">Empty Bin</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
