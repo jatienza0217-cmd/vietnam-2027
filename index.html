@@ -2091,500 +2091,634 @@
      * ========================================================================= */
     const DEFAULT_ITINERARY_DAYS = [
       {
-        day: 'Day 1',
-        dow: 'Sat',
-        dayNum: '23',
-        date: 'Sat, Jan 23',
-        city: 'Da Nang',
-        weatherIcon: '🌤️',
-        weatherLabel: '24°C',
-        title: 'Da Nang Arrival',
-        photo: PHOTOS.danang,
-        items: [
+        "city": "Da Nang",
+        "day": "Day 1",
+        "date": "Sat, Jan 23",
+        "title": "Da Nang Arrival",
+        "dayNum": "23",
+        "weatherIcon": "🌤️",
+        "items": [
           {
-            id: 'd1-1',
-            slot: 'Lunch',
-            time: '11:30',
-            title: 'Meet @ Ninoy Aquino International Airport Terminal 1',
-            category: 'Flight',
-            notes: 'Meetup for outbound flight to Da Nang.',
-            mapQuery: 'Ninoy Aquino International Airport Terminal 1',
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Check-in online / boarding pass', done: false },
-              { text: 'Vietnam e-visa / passport ready', done: false },
+            "id": "d1-1",
+            "slot": "Lunch",
+            "time": "11:30",
+            "category": "Flight",
+            "title": "Meet @ NAIA Terminal 1",
+            "notes": "",
+            "checklist": [
+              {
+                "text": "Vietnam Arrival Card",
+                "done": false
+              },
+              {
+                "text": "eGov",
+                "done": false
+              },
+              {
+                "text": "Travel Tax",
+                "done": false
+              }
             ],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "Ninoy Aquino International Airport Terminal 1"
           },
           {
-            id: 'd1-2',
-            slot: 'Afternoon',
-            time: '13:50',
-            title: 'Flight to Da Nang (AirAsia Z2 824)',
-            category: 'Flight',
-            notes: 'ETD 13:50 → ETA 15:20 · Check-in Beachfront Hotel · Early Dinner @ LUK LAK, Nhà hàng Madame Lân, or Nhà hàng Nhà Gỗ Việt Đà Nẵng.',
-            mapQuery: 'Da Nang International Airport',
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Withdraw VND cash', done: false },
-              { text: 'Pick up eSIM / SIM card', done: false },
+            "id": "d1-2",
+            "slot": "Afternoon",
+            "time": "13:50",
+            "category": "Flight",
+            "title": "Flight to Da Nang (AirAsia Z2 824)",
+            "notes": "ETD 13:50 → ETA 15:20",
+            "checklist": [
+              {
+                "text": "Withdraw VND cash",
+                "done": false
+              },
+              {
+                "text": "Pick up eSIM / SIM card",
+                "done": false
+              }
             ],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "Da Nang International Airport"
           },
           {
-            id: 'd1-3',
-            slot: 'Night',
-            time: '19:30',
-            title: 'Han River Walk & Dragon Bridge',
-            category: 'Sightseeing',
-            notes: 'Fire & water show Sat/Sun at 9:00 PM; east bank Tran Hung Dao for close view, Bach Dang riverfront for dry full view. Pair with Chợ Đêm Sơn Trà Night Market.',
-            mapQuery: 'Dragon Bridge Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "custom-1798610150499",
+            "slot": "Afternoon",
+            "time": "16:00",
+            "category": "Hotel",
+            "title": "Check-in: Da Nang Hotel",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": ""
           },
+          {
+            "id": "custom-1798610232817",
+            "slot": "Dinner",
+            "time": "",
+            "category": "Sightseeing",
+            "title": "Dinner: LUK LAK",
+            "notes": "Alternatives: Nhà hàng Madame Lân, or Nhà hàng Nhà Gỗ Việt Đà Nẵng",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "https://maps.app.goo.gl/yQSmLb6DfzMkLCmT8?g_st=ic"
+          },
+          {
+            "id": "custom-1798610428200",
+            "slot": "Night",
+            "time": "19:30",
+            "category": "Food",
+            "title": "Night Market: Chợ Đêm Sơn Trà Night Market",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "Chợ Đêm Sơn Trà Night Market"
+          },
+          {
+            "id": "d1-3",
+            "slot": "Night",
+            "time": "21:00",
+            "category": "Sightseeing",
+            "title": "Han River Walk & Dragon Bridge",
+            "notes": "🔥🌊 Fire & water show Sat/Sun at 9:00 PM 🤳🏼 East bank Tran Hung Dao for close view 🤳🏼 Bach Dang riverfront for dry full view",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "Dragon Bridge Da Nang Vietnam"
+          }
         ],
+        "weatherLabel": "24°C",
+        "dow": "Sat",
+        "photo": PHOTOS.danang
       },
       {
-        day: 'Day 2',
-        dow: 'Sun',
-        dayNum: '24',
-        date: 'Sun, Jan 24',
-        city: 'Da Nang',
-        weatherIcon: '⛅',
-        weatherLabel: '22°C',
-        title: 'Ba Na Hills',
-        photo: PHOTOS.banahills,
-        items: [
+        "items": [
           {
-            id: 'd2-1',
-            slot: 'Morning',
-            time: '08:00',
-            title: 'Ba Na Hills SunWorld',
-            category: 'Tour',
-            notes: 'RT bus/private transfer + tix on Klook · Hoi An Cable Car, Golden Bridge & Flower Gardens, Funiculars, French Village, Fantasy Park & Alpine Coaster, Debay Wine Cellar.',
-            mapQuery: 'Sun World Ba Na Hills Da Nang Vietnam',
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Bring light jacket for summit', done: false },
-              { text: 'Download Klook QR tickets', done: false },
+            "id": "d2-1",
+            "slot": "Morning",
+            "time": "08:00",
+            "category": "Tour",
+            "title": "Ba Na Hills SunWorld",
+            "notes": "🚠 Cable Car  🌁 Golden Bridge & Flower Gardens 🚞 Funiculars 🏰 French Village 🎢 Fantasy Park & Alpine Coaster 🍷 Debay Wine Cellar.",
+            "checklist": [
+              {
+                "text": "Book: RT bus + tix on Klook",
+                "done": false
+              }
             ],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "Sun World Ba Na Hills Da Nang Vietnam"
           },
           {
-            id: 'd2-2',
-            slot: 'Dinner',
-            time: '18:30',
-            title: 'Bánh Xèo 76 or Hải sản Quang Trường',
-            category: 'Food',
-            notes: 'Local banh xeo dinner stop after returning to Da Nang.',
-            mapQuery: 'Bánh Xèo 76 Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
+            "id": "d2-2",
+            "slot": "Dinner",
+            "time": "18:30",
+            "category": "Food",
+            "title": "Bánh Xèo 76",
+            "notes": "Alternative: Hải sản Quang Trường (oysters)",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "Bánh Xèo 76 Da Nang Vietnam"
+          }
         ],
+        "day": "Day 2",
+        "city": "Da Nang",
+        "date": "Sun, Jan 24",
+        "weatherLabel": "22°C",
+        "dayNum": "24",
+        "title": "Ba Na Hills",
+        "weatherIcon": "⛅",
+        "dow": "Sun",
+        "photo": PHOTOS.banahills
       },
       {
-        day: 'Day 3',
-        dow: 'Mon',
-        dayNum: '25',
-        date: 'Mon, Jan 25',
-        city: 'Da Nang · Hoi An',
-        weatherIcon: '☀️',
-        weatherLabel: '25°C',
-        title: 'Da Nang → Hoi An',
-        photo: PHOTOS.hoian,
-        items: [
+        "weatherLabel": "25°C",
+        "day": "Day 3",
+        "weatherIcon": "☀️",
+        "city": "Da Nang · Hoi An",
+        "date": "Mon, Jan 25",
+        "title": "Da Nang → Hoi An",
+        "dayNum": "25",
+        "items": [
           {
-            id: 'd3-1',
-            slot: 'Morning',
-            time: '07:00',
-            title: 'My Khe Beach · Breakfast · Marble Mountains',
-            category: 'Sightseeing',
-            notes: 'Sunrise @ My Khe Beach · Bfast @ Grandma Vượng’s Artisan Banh Mi & Charcuterie · Coffee: Cà Phê Muối Huế - Bản (Hue Salt Coffee) · The Marble Mountains.',
-            mapQuery: 'The Marble Mountains Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "d3-1",
+            "slot": "Morning",
+            "time": "05:30",
+            "category": "Sightseeing",
+            "title": "Sunrise: My Khe Beach",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "My Khe Beach"
           },
           {
-            id: 'd3-2',
-            slot: 'Lunch',
-            time: '12:00',
-            title: 'Quán cơm Sơn Phạm · White Rose Restaurant',
-            category: 'Food',
-            notes: 'Grilled pork broken rice & crispy pork belly at Sơn Phạm; white rose dumplings & Hoi An pizza / fried wonton at White Rose Restaurant.',
-            mapQuery: 'White Rose Restaurant Hoi An Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "custom-1798611069353",
+            "slot": "Morning",
+            "time": "7:00",
+            "category": "Food",
+            "title": "Breakfast: Grandma Vượng’s Artisan Banh Mi & Charcuterie",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": ""
           },
           {
-            id: 'd3-3',
-            slot: 'Afternoon',
-            time: '15:00',
-            title: 'Madam Khanh · Hoi An Old Town',
-            category: 'Sightseeing',
-            notes: 'Madam Khanh - The Banh Mi Queen · Hoi An Old Town - Hoàng Diệu Street promenade.',
-            mapQuery: 'Madam Khanh The Banh Mi Queen Hoi An',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "custom-1798610956801",
+            "slot": "Morning",
+            "time": "9:00",
+            "category": "Sightseeing",
+            "title": "Marble Mountains",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "The Marble Mountains"
           },
           {
-            id: 'd3-4',
-            slot: 'Dinner',
-            time: '18:30',
-            title: 'Quán Cao lầu Bá Lễ · Boat ride (?)',
-            category: 'Food',
-            notes: 'Cao Lau dry noodles w/ char siu pork · Optional evening boat ride.',
-            mapQuery: 'Quán Cao lầu Bá Lễ Hoi An Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-        ],
-      },
-      {
-        day: 'Day 4',
-        dow: 'Tue',
-        dayNum: '26',
-        date: 'Tue, Jan 26',
-        city: 'Da Nang',
-        weatherIcon: '🌤️',
-        weatherLabel: '24°C',
-        title: 'Da Nang Chill',
-        photo: PHOTOS.danang,
-        items: [
-          {
-            id: 'd4-1',
-            slot: 'Morning',
-            time: '08:30',
-            title: 'My Khe Beach · Lighthouse · Oslow Coffee',
-            category: 'Chill',
-            notes: 'Relaxed coastal morning. Alternate: Linh Ung Pagoda.',
-            mapQuery: 'Oslow Coffee Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "custom-1798611186590",
+            "slot": "Morning",
+            "time": "",
+            "category": "Cafe",
+            "title": "Coffee: Cà Phê Muối Huế - Bản (Hue Salt Coffee)",
+            "notes": "In front of Grandma Vượng’s",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "https://maps.app.goo.gl/MGm8jK5qxMdWYVEbA?g_st=ic"
           },
           {
-            id: 'd4-2',
-            slot: 'Lunch',
-            time: '12:30',
-            title: 'NU ĐỒ',
-            category: 'Food',
-            notes: 'Specialty noodle kitchen in Da Nang.',
-            mapQuery: 'NU ĐỒ Kitchen Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "d3-2",
+            "slot": "Lunch",
+            "time": "12:00",
+            "category": "Food",
+            "title": "Quán cơm Sơn Phạm",
+            "notes": "⭐️ Grilled pork broken rice & crispy pork belly\n💮 Alternative: white rose dumplings & Hoi An pizza / fried wonton at White Rose Restaurant",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "Quán cơm Sơn Phạm"
           },
           {
-            id: 'd4-3',
-            slot: 'Afternoon',
-            time: '15:00',
-            title: 'Eggyolk Coffee · Đốm Café',
-            category: 'Cafe',
-            notes: 'Eggyolk Coffee - Đà Nẵng · Đốm Café (famous fat orange cat).',
-            mapQuery: 'Eggyolk Coffee Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "custom-1798611501751",
+            "slot": "Afternoon",
+            "time": "13:30",
+            "category": "Sightseeing",
+            "title": "Hoi An Old Town",
+            "notes": "🚶🚶‍♀️ Hoàng Diệu Street \n🌉 Japanese Bridge Chùa Cầu\n🛶 Hoi An Old Town Promenade",
+            "checklist": [],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": "Hoi An Old Town"
           },
           {
-            id: 'd4-4',
-            slot: 'Dinner',
-            time: '19:00',
-            title: 'LUK LAK / Madame Lân / Nhà Gỗ Việt',
-            category: 'Food',
-            notes: 'Final Da Nang dinner pick.',
-            mapQuery: 'Nhà hàng Madame Lân Da Nang Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "id": "d3-3",
+            "slot": "Afternoon",
+            "time": "",
+            "category": "Food",
+            "title": "Snacks: Madam Khanh - The Banh Mi Queen",
+            "notes": "",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "Madam Khanh The Banh Mi Queen Hoi An"
           },
-        ],
-      },
-      {
-        day: 'Day 5',
-        dow: 'Wed',
-        dayNum: '27',
-        date: 'Wed, Jan 27',
-        city: 'Hanoi',
-        weatherIcon: '☁️',
-        weatherLabel: '16°C',
-        title: 'Hanoi Arrival',
-        photo: PHOTOS.hanoi,
-        items: [
           {
-            id: 'd5-1',
-            slot: 'Morning',
-            time: '10:30',
-            title: 'Flight to Hanoi',
-            category: 'Flight',
-            notes: 'Midday flight from Da Nang (DAD) to Hanoi (HAN).',
-            mapQuery: 'Noi Bai International Airport Hanoi Vietnam',
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Check-in domestic flight', done: false },
-              { text: 'Pack warm layers in carry-on', done: false },
+            "id": "custom-1798611926591",
+            "slot": "Night",
+            "time": "17:30",
+            "category": "Tour",
+            "title": "Hoi An Boat Ride",
+            "notes": "",
+            "checklist": [
+              {
+                "text": "Book activity on klook",
+                "done": false
+              }
             ],
+            "showChecklist": true,
+            "completed": false,
+            "mapQuery": ""
           },
           {
-            id: 'd5-2',
-            slot: 'Afternoon',
-            time: '14:30',
-            title: "Old Quarter · St. Joseph's Cathedral · Cafés",
-            category: 'Sightseeing',
-            notes: "Hotel @ Old Quarter · St. Joseph's Cathedral · Maison Marou Café Nha Tho · Loading T café (Miến Lươn Chân Cầm & Pho 10 Ly Quoc Su next door).",
-            mapQuery: "St. Joseph's Cathedral Hanoi Vietnam",
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-          {
-            id: 'd5-3',
-            slot: 'Dinner',
-            time: '19:30',
-            title: "Blake's House of Jazz (?) or Royal City",
-            category: 'Nightlife',
-            notes: 'Cozy live jazz night or dinner at Khu đô thị Royal City.',
-            mapQuery: "Blake's House of Jazz Hanoi Vietnam",
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
+            "id": "d3-4",
+            "slot": "Dinner",
+            "time": "19:00",
+            "category": "Food",
+            "title": "Quán Cao lầu Bá Lễ",
+            "notes": "Cao Lau dry noodles w/ char siu pork",
+            "checklist": [],
+            "showChecklist": false,
+            "completed": false,
+            "mapQuery": "Quán Cao lầu Bá Lễ Hoi An Vietnam"
+          }
         ],
+        "dow": "Mon",
+        "photo": PHOTOS.hoian
       },
       {
-        day: 'Day 6',
-        dow: 'Thu',
-        dayNum: '28',
-        date: 'Thu, Jan 28',
-        city: 'Hanoi',
-        weatherIcon: '☁️',
-        weatherLabel: '15°C',
-        title: 'Hanoi Landmarks',
-        photo: PHOTOS.hcmMausoleum,
-        items: [
+        "city": "Da Nang",
+        "title": "Da Nang Chill",
+        "date": "Tue, Jan 26",
+        "weatherLabel": "24°C",
+        "day": "Day 4",
+        "weatherIcon": "🌤️",
+        "items": [
           {
-            id: 'd6-1',
-            slot: 'Morning',
-            time: '08:00',
-            title: "Phở bò Tư Lùn · Ho Chi Minh's Mausoleum · Imperial Citadel",
-            category: 'Sightseeing',
-            notes: 'Start with beef phở, visit the Mausoleum & Imperial Citadel of Thang Long (Ca Bop Egg Coffee nearby).',
-            mapQuery: 'Imperial Citadel of Thang Long Hanoi Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "category": "Chill",
+            "slot": "Morning",
+            "checklist": [],
+            "notes": "Relaxed coastal morning. Alternate: Linh Ung Pagoda.",
+            "id": "d4-1",
+            "time": "08:30",
+            "completed": false,
+            "title": "My Khe Beach · Lighthouse · Oslow Coffee",
+            "mapQuery": "Oslow Coffee Da Nang Vietnam",
+            "showChecklist": false
           },
           {
-            id: 'd6-2',
-            slot: 'Lunch',
-            time: '12:30',
-            title: "Pizza 4P's Hanoi Centre",
-            category: 'Food',
-            notes: 'Reservations open 30 days out.',
-            mapQuery: "Pizza 4P's Hanoi Centre",
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Confirm reservation', done: false },
+            "category": "Food",
+            "completed": false,
+            "slot": "Lunch",
+            "title": "NU ĐỒ",
+            "id": "d4-2",
+            "time": "12:30",
+            "showChecklist": false,
+            "checklist": [],
+            "notes": "Specialty noodle kitchen in Da Nang.",
+            "mapQuery": "NU ĐỒ Kitchen Da Nang Vietnam"
+          },
+          {
+            "notes": "Eggyolk Coffee - Đà Nẵng · Đốm Café (famous fat orange cat).",
+            "id": "d4-3",
+            "time": "15:00",
+            "category": "Cafe",
+            "showChecklist": false,
+            "completed": false,
+            "title": "Eggyolk Coffee · Đốm Café",
+            "checklist": [],
+            "slot": "Afternoon",
+            "mapQuery": "Eggyolk Coffee Da Nang Vietnam"
+          },
+          {
+            "slot": "Dinner",
+            "title": "LUK LAK / Madame Lân / Nhà Gỗ Việt",
+            "category": "Food",
+            "id": "d4-4",
+            "showChecklist": false,
+            "completed": false,
+            "checklist": [],
+            "mapQuery": "Nhà hàng Madame Lân Da Nang Vietnam",
+            "notes": "Final Da Nang dinner pick.",
+            "time": "19:00"
+          }
+        ],
+        "dow": "Tue",
+        "dayNum": "26",
+        "photo": PHOTOS.danang
+      },
+      {
+        "items": [
+          {
+            "showChecklist": true,
+            "mapQuery": "Noi Bai International Airport Hanoi Vietnam",
+            "notes": "Midday flight from Da Nang (DAD) to Hanoi (HAN).",
+            "slot": "Morning",
+            "checklist": [
+              {
+                "done": false,
+                "text": "Check-in domestic flight"
+              },
+              {
+                "text": "Pack warm layers in carry-on",
+                "done": false
+              }
             ],
+            "id": "d5-1",
+            "completed": false,
+            "time": "10:30",
+            "category": "Flight",
+            "title": "Flight to Hanoi"
           },
           {
-            id: 'd6-3',
-            slot: 'Afternoon',
-            time: '15:00',
-            title: 'Temple of Literature · Train Street',
-            category: 'Sightseeing',
-            notes: 'Visit the Temple of Literature then head to the most scenic part of Train Street.',
-            mapQuery: 'Temple of Literature Hanoi Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "title": "Old Quarter · St. Joseph's Cathedral · Cafés",
+            "completed": false,
+            "time": "14:30",
+            "category": "Sightseeing",
+            "mapQuery": "St. Joseph's Cathedral Hanoi Vietnam",
+            "slot": "Afternoon",
+            "id": "d5-2",
+            "showChecklist": false,
+            "notes": "Hotel @ Old Quarter · St. Joseph's Cathedral · Maison Marou Café Nha Tho · Loading T café (Miến Lươn Chân Cầm & Pho 10 Ly Quoc Su next door).",
+            "checklist": []
           },
           {
-            id: 'd6-4',
-            slot: 'Dinner',
-            time: '19:00',
-            title: 'Luk Lak Vietnamese Restaurant',
-            category: 'Food',
-            notes: 'Evening Vietnamese dining in Hanoi.',
-            mapQuery: 'Luk Lak Vietnamese Restaurant Hanoi',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
+            "completed": false,
+            "category": "Nightlife",
+            "notes": "Cozy live jazz night or dinner at Khu đô thị Royal City.",
+            "id": "d5-3",
+            "time": "19:30",
+            "title": "Blake's House of Jazz (?) or Royal City",
+            "showChecklist": false,
+            "slot": "Dinner",
+            "mapQuery": "Blake's House of Jazz Hanoi Vietnam",
+            "checklist": []
+          }
         ],
+        "day": "Day 5",
+        "weatherLabel": "16°C",
+        "title": "Hanoi Arrival",
+        "dayNum": "27",
+        "city": "Hanoi",
+        "weatherIcon": "☁️",
+        "dow": "Wed",
+        "date": "Wed, Jan 27",
+        "photo": PHOTOS.hanoi
       },
       {
-        day: 'Day 7',
-        dow: 'Fri',
-        dayNum: '29',
-        date: 'Fri, Jan 29',
-        city: 'Hanoi',
-        weatherIcon: '⛅',
-        weatherLabel: '17°C',
-        title: 'Incense Village',
-        photo: PHOTOS.incense,
-        items: [
+        "weatherIcon": "☁️",
+        "weatherLabel": "15°C",
+        "items": [
           {
-            id: 'd7-1',
-            slot: 'Morning',
-            time: '08:00',
-            title: 'Incense Village + Hat Village Tour',
-            category: 'Tour',
-            notes: 'Quảng Phú Cầu Incense Village & Chuong Conical Hat Village.',
-            mapQuery: 'Quang Phu Cau Incense Village Hanoi Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "notes": "Start with beef phở, visit the Mausoleum & Imperial Citadel of Thang Long (Ca Bop Egg Coffee nearby).",
+            "checklist": [],
+            "time": "08:00",
+            "category": "Sightseeing",
+            "showChecklist": false,
+            "title": "Phở bò Tư Lùn · Ho Chi Minh's Mausoleum · Imperial Citadel",
+            "slot": "Morning",
+            "completed": false,
+            "mapQuery": "Imperial Citadel of Thang Long Hanoi Vietnam",
+            "id": "d6-1"
           },
           {
-            id: 'd7-2',
-            slot: 'Dinner',
-            time: '18:30',
-            title: 'Phở Gà Nguyệt',
-            category: 'Food',
-            notes: 'Michelin Bib Gourmand chicken phở at 5B Phủ Doãn.',
-            mapQuery: 'Phở Gà Nguyệt 5B Phủ Doãn Hanoi',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-        ],
-      },
-      {
-        day: 'Day 8',
-        dow: 'Sat',
-        dayNum: '30',
-        date: 'Sat, Jan 30',
-        city: 'Ha Long Bay',
-        weatherIcon: '☁️',
-        weatherLabel: '16°C',
-        title: 'Ha Long Bay?',
-        photo: PHOTOS.halong,
-        items: [
-          {
-            id: 'd8-1',
-            slot: 'All Day',
-            time: '07:30',
-            title: 'Ha Long Bay?',
-            category: 'Tour',
-            notes: 'Full-day limestone karst cruise option from Hanoi.',
-            mapQuery: 'Ha Long Bay Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-        ],
-      },
-      {
-        day: 'Day 9',
-        dow: 'Sun',
-        dayNum: '31',
-        date: 'Sun, Jan 31',
-        city: 'Hanoi',
-        weatherIcon: '🌤️',
-        weatherLabel: '18°C',
-        title: 'West Lake & Shopping',
-        photo: PHOTOS.hanoiShopping,
-        items: [
-          {
-            id: 'd9-1',
-            slot: 'Morning',
-            time: '08:00',
-            title: 'Ca Bop (Egg Coffee) · Bánh Cuốn Bà Xuân · West Lake',
-            category: 'Food',
-            notes: 'Bánh Cuốn Bà Xuân closes 1:30–4:00 PM, so best in the morning.',
-            mapQuery: 'Bánh Cuốn Bà Xuân Hanoi Vietnam',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-          {
-            id: 'd9-2',
-            slot: 'Lunch',
-            time: '12:00',
-            title: 'Chả Cá Thăng Long',
-            category: 'Food',
-            notes: "Michelin address: 6B Duong Thanh St, Hoan Kiem (exact pin on Google Maps: Grandma's Restaurant).",
-            mapQuery: '6B Duong Thanh Street Hoan Kiem Hanoi',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-          {
-            id: 'd9-3',
-            slot: 'Afternoon',
-            time: '13:30',
-            title: 'VNXK Shopping (Hàng Bông, Hàng Gai, Hàng Đào)',
-            category: 'Shopping',
-            notes: 'Check The North Face Factory Outlet (105 Hàng Gai), Nhà Chung St, Hàng Mành & Hàng Thùng Sts, The Gate, LEMAO. Snacks: Chè khúc bạch Linh Linhh or Little Bowl.',
-            mapQuery: 'Hang Bong Street Hoan Kiem Hanoi',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-          {
-            id: 'd9-4',
-            slot: 'Dinner',
-            time: '18:30',
-            title: 'Don Duck Old Quarter Restaurant',
-            category: 'Food',
-            notes: '29 P. Bát Đàn, Hoàn Kiếm. Extra saved spot nearby: Bún chả Hương Liên (Obama/Bourdain spot, closes 8 PM).',
-            mapQuery: 'Don Duck Old Quarter Restaurant Hanoi',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
-          },
-        ],
-      },
-      {
-        day: 'Day 10',
-        dow: 'Mon',
-        dayNum: '1',
-        date: 'Mon, Feb 1',
-        city: 'Hanoi',
-        weatherIcon: '☁️',
-        weatherLabel: '16°C',
-        title: 'Departure · HAN → MNL',
-        photo: PHOTOS.hanoi,
-        items: [
-          {
-            id: 'd10-1',
-            slot: 'Morning',
-            time: '05:30',
-            title: 'Check-out & Transfer to Noi Bai Airport (HAN)',
-            category: 'Flight',
-            notes: 'Allow ~45–60 min from Old Quarter to Noi Bai Terminal 2. Counters open 3h before departure.',
-            mapQuery: 'Noi Bai International Airport Terminal 2 Hanoi',
-            showChecklist: true,
-            completed: false,
-            checklist: [
-              { text: 'Passports & boarding passes', done: false },
-              { text: 'Check luggage weight (20kg max)', done: false },
+            "id": "d6-2",
+            "title": "Pizza 4P's Hanoi Centre",
+            "time": "12:30",
+            "category": "Food",
+            "checklist": [
+              {
+                "text": "Confirm reservation",
+                "done": false
+              }
             ],
+            "notes": "Reservations open 30 days out.",
+            "mapQuery": "Pizza 4P's Hanoi Centre",
+            "completed": false,
+            "showChecklist": true,
+            "slot": "Lunch"
           },
           {
-            id: 'd10-2',
-            slot: 'Morning',
-            time: '08:25',
-            title: 'Return Flight to Manila (Cebu Pacific 5J 745)',
-            category: 'Flight',
-            notes: 'PNR GF9GYI · ETD 08:25 HAN T2 → ETA 12:50 MNL T3 (3h 25m). Seats 24A / 24B / 24E / 24F.',
-            mapQuery: 'Ninoy Aquino International Airport Terminal 3',
-            showChecklist: false,
-            completed: false,
-            checklist: [],
+            "showChecklist": false,
+            "completed": false,
+            "notes": "Visit the Temple of Literature then head to the most scenic part of Train Street.",
+            "time": "15:00",
+            "category": "Sightseeing",
+            "title": "Temple of Literature · Train Street",
+            "mapQuery": "Temple of Literature Hanoi Vietnam",
+            "id": "d6-3",
+            "slot": "Afternoon",
+            "checklist": []
           },
+          {
+            "completed": false,
+            "category": "Food",
+            "slot": "Dinner",
+            "title": "Luk Lak Vietnamese Restaurant",
+            "id": "d6-4",
+            "time": "19:00",
+            "notes": "Evening Vietnamese dining in Hanoi.",
+            "checklist": [],
+            "mapQuery": "Luk Lak Vietnamese Restaurant Hanoi",
+            "showChecklist": false
+          }
         ],
+        "day": "Day 6",
+        "city": "Hanoi",
+        "dayNum": "28",
+        "title": "Hanoi Landmarks",
+        "dow": "Thu",
+        "date": "Thu, Jan 28",
+        "photo": PHOTOS.hcmMausoleum
       },
+      {
+        "dayNum": "29",
+        "day": "Day 7",
+        "items": [
+          {
+            "time": "08:00",
+            "notes": "Quảng Phú Cầu Incense Village & Chuong Conical Hat Village.",
+            "checklist": [],
+            "mapQuery": "Quang Phu Cau Incense Village Hanoi Vietnam",
+            "id": "d7-1",
+            "showChecklist": false,
+            "category": "Tour",
+            "title": "Incense Village + Hat Village Tour",
+            "completed": false,
+            "slot": "Morning"
+          },
+          {
+            "checklist": [],
+            "id": "d7-2",
+            "mapQuery": "Phở Gà Nguyệt 5B Phủ Doãn Hanoi",
+            "slot": "Dinner",
+            "title": "Phở Gà Nguyệt",
+            "showChecklist": false,
+            "category": "Food",
+            "time": "18:30",
+            "notes": "Michelin Bib Gourmand chicken phở at 5B Phủ Doãn.",
+            "completed": false
+          }
+        ],
+        "title": "Incense Village",
+        "city": "Hanoi",
+        "dow": "Fri",
+        "date": "Fri, Jan 29",
+        "weatherLabel": "17°C",
+        "weatherIcon": "⛅",
+        "photo": PHOTOS.incense
+      },
+      {
+        "city": "Ha Long Bay",
+        "title": "Ha Long Bay?",
+        "date": "Sat, Jan 30",
+        "day": "Day 8",
+        "items": [
+          {
+            "slot": "All Day",
+            "completed": false,
+            "title": "Ha Long Bay?",
+            "id": "d8-1",
+            "mapQuery": "Ha Long Bay Vietnam",
+            "showChecklist": false,
+            "category": "Tour",
+            "checklist": [],
+            "notes": "Full-day limestone karst cruise option from Hanoi.",
+            "time": "07:30"
+          }
+        ],
+        "dow": "Sat",
+        "weatherIcon": "☁️",
+        "weatherLabel": "16°C",
+        "dayNum": "30",
+        "photo": PHOTOS.halong
+      },
+      {
+        "weatherLabel": "18°C",
+        "items": [
+          {
+            "time": "08:00",
+            "notes": "Bánh Cuốn Bà Xuân closes 1:30–4:00 PM, so best in the morning.",
+            "showChecklist": false,
+            "category": "Food",
+            "completed": false,
+            "checklist": [],
+            "title": "Ca Bop (Egg Coffee) · Bánh Cuốn Bà Xuân · West Lake",
+            "id": "d9-1",
+            "slot": "Morning",
+            "mapQuery": "Bánh Cuốn Bà Xuân Hanoi Vietnam"
+          },
+          {
+            "notes": "Michelin address: 6B Duong Thanh St, Hoan Kiem (exact pin on Google Maps: Grandma's Restaurant).",
+            "time": "12:00",
+            "completed": false,
+            "id": "d9-2",
+            "category": "Food",
+            "mapQuery": "6B Duong Thanh Street Hoan Kiem Hanoi",
+            "title": "Chả Cá Thăng Long",
+            "showChecklist": false,
+            "slot": "Lunch",
+            "checklist": []
+          },
+          {
+            "id": "d9-3",
+            "showChecklist": false,
+            "notes": "Check The North Face Factory Outlet (105 Hàng Gai), Nhà Chung St, Hàng Mành & Hàng Thùng Sts, The Gate, LEMAO. Snacks: Chè khúc bạch Linh Linhh or Little Bowl.",
+            "mapQuery": "Hang Bong Street Hoan Kiem Hanoi",
+            "checklist": [],
+            "time": "13:30",
+            "title": "VNXK Shopping (Hàng Bông, Hàng Gai, Hàng Đào)",
+            "slot": "Afternoon",
+            "completed": false,
+            "category": "Shopping"
+          },
+          {
+            "slot": "Dinner",
+            "id": "d9-4",
+            "title": "Don Duck Old Quarter Restaurant",
+            "mapQuery": "Don Duck Old Quarter Restaurant Hanoi",
+            "completed": false,
+            "category": "Food",
+            "checklist": [],
+            "showChecklist": false,
+            "time": "18:30",
+            "notes": "29 P. Bát Đàn, Hoàn Kiếm. Extra saved spot nearby: Bún chả Hương Liên (Obama/Bourdain spot, closes 8 PM)."
+          }
+        ],
+        "day": "Day 9",
+        "title": "West Lake & Shopping",
+        "weatherIcon": "🌤️",
+        "dayNum": "31",
+        "city": "Hanoi",
+        "dow": "Sun",
+        "date": "Sun, Jan 31",
+        "photo": PHOTOS.hanoiShopping
+      },
+      {
+        "weatherIcon": "☁️",
+        "dayNum": "1",
+        "items": [
+          {
+            "slot": "Morning",
+            "id": "d10-1",
+            "checklist": [
+              {
+                "done": false,
+                "text": "Passports & boarding passes"
+              },
+              {
+                "done": false,
+                "text": "Check luggage weight (20kg max)"
+              }
+            ],
+            "mapQuery": "Noi Bai International Airport Terminal 2 Hanoi",
+            "notes": "Allow ~45–60 min from Old Quarter to Noi Bai Terminal 2. Counters open 3h before departure.",
+            "category": "Flight",
+            "title": "Check-out & Transfer to Noi Bai Airport (HAN)",
+            "completed": false,
+            "time": "05:30",
+            "showChecklist": true
+          },
+          {
+            "time": "08:25",
+            "notes": "PNR GF9GYI · ETD 08:25 HAN T2 → ETA 12:50 MNL T3 (3h 25m). Seats 24A / 24B / 24E / 24F.",
+            "category": "Flight",
+            "showChecklist": false,
+            "completed": false,
+            "id": "d10-2",
+            "title": "Return Flight to Manila (Cebu Pacific 5J 745)",
+            "checklist": [],
+            "mapQuery": "Ninoy Aquino International Airport Terminal 3",
+            "slot": "Morning"
+          }
+        ],
+        "dow": "Mon",
+        "weatherLabel": "16°C",
+        "date": "Mon, Feb 1",
+        "title": "Departure · HAN → MNL",
+        "day": "Day 10",
+        "city": "Hanoi",
+        "photo": PHOTOS.hanoi
+      }
     ];
 
     /* =========================================================================
@@ -3484,12 +3618,26 @@
       return JSON.parse(JSON.stringify(DEFAULT_ITINERARY_DAYS));
     }
 
-    let lastLocalItineraryAt = 0;
+    const ITINERARY_TS_KEY = 'wander_vn2027_itinerary_ts_v1';
+    let lastLocalItineraryAt = Number(localStorage.getItem(ITINERARY_TS_KEY) || 0) || 0;
     let skipNextRowStagger = false;
 
+    function persistItineraryLocal(days, ts) {
+      try {
+        const compact = (days || []).map(({ photo, ...rest }) => rest);
+        localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(compact));
+        if (typeof ts === 'number' && ts > 0) {
+          lastLocalItineraryAt = ts;
+          localStorage.setItem(ITINERARY_TS_KEY, String(ts));
+        }
+      } catch (e) {
+        console.warn('Could not persist itinerary locally:', e);
+      }
+    }
+
     function saveItineraryState() {
-      lastLocalItineraryAt = Date.now();
-      localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
+      const ts = Math.max(Date.now(), (lastLocalItineraryAt || 0) + 1);
+      persistItineraryLocal(itineraryDays, ts);
       if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
       if (typeof pushItineraryToFirebase === 'function') pushItineraryToFirebase();
     }
@@ -5585,15 +5733,152 @@
     const DOCS_DB_NAME = 'wander_vn2027_docs_db';
     const DOCS_STORE = 'files';
     const DEFAULT_DOCS = [
-      { id: 'doc-z2', name: 'AirAsia Z2 824 (MNL → DAD)', category: 'Flights', status: 'Confirmed', ref: 'SYLZWV', url: '', notes: 'Sat, Jan 23 · 13:50 MNL T1 → 15:20 DAD T2 · 20kg checked · 7kg carry-on · Seats TBD', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-5j', name: 'Cebu Pacific 5J 745 (HAN → MNL)', category: 'Flights', status: 'Confirmed', ref: 'GF9GYI', url: '', notes: 'Mon, Feb 1 · 08:25 HAN T2 → 12:50 MNL T3 · 20kg checked · 7kg carry-on · Seats 24A/24B/24E/24F', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-dom', name: 'Domestic Flight (DAD → HAN)', category: 'Flights', status: 'Pending', ref: 'TBD', url: '', notes: 'Wed, Jan 27 · Time TBD · DAD → HAN · Baggage TBD · Seats TBD', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-hdn', name: 'Da Nang Hotel Confirmation', category: 'Hotels', status: 'Pending', ref: '', url: '', notes: 'Jan 23–27 (4 nights) · Beachfront Hotel area.', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-hhn', name: 'Hanoi Hotel Confirmation', category: 'Hotels', status: 'Pending', ref: '', url: '', notes: 'Jan 27–Feb 1 (5 nights) · Old Quarter base.', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-bana', name: 'Klook Ba Na Hills Tickets & Transfer', category: 'Tickets', status: 'Pending', ref: '', url: '', notes: 'Sun, Jan 24 · RT transfer + SunWorld admission.', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-p4p', name: "Pizza 4P's Hanoi Centre Reservation", category: 'Dining', status: 'Pending', ref: '', url: 'https://booking.pizza4ps.com/', notes: 'Thu, Jan 28 lunch · Reservations open 30 days out.', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-esim', name: 'Vietnam eSIM & Travel Insurance', category: 'Insurance', status: 'Pending', ref: '', url: '', notes: '10-day data eSIM (Jan 23–Feb 1) + travel insurance policy.', fileName: '', fileType: '', fileSize: 0 },
-      { id: 'doc-id', name: 'Passports & Valid IDs', category: 'IDs', status: 'Confirmed', ref: '', url: '', notes: '4 pax · Ensure 6+ months validity past return date.', fileName: '', fileType: '', fileSize: 0 },
+      {
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "category": "Tickets",
+        "url": "https://s.klook.com/c/p3JJQp7O3N",
+        "notes": "",
+        "updatedAt": 1798609544448,
+        "status": "Pending",
+        "fileSize": 0,
+        "fileType": "",
+        "ref": "",
+        "name": "Hoi An Boat + Lantern",
+        "id": "doc-1798609081740",
+        "fileName": ""
+      },
+      {
+        "url": "",
+        "fileName": "HAN-MNL.pdf",
+        "category": "Flights",
+        "ref": "GF9GYI",
+        "storagePath": "trips/vietnam-2027/files/doc-5j_HAN-MNL.pdf",
+        "remoteUrl": "https://firebasestorage.googleapis.com/v0/b/vietnam-2027-2a8a4.firebasestorage.app/o/trips%2Fvietnam-2027%2Ffiles%2Fdoc-5j_HAN-MNL.pdf?alt=media&token=d1ff96b9-9c3a-4cf4-a3dc-6223f719a375",
+        "updatedAt": 1798609544554,
+        "fileType": "application/pdf",
+        "status": "Confirmed",
+        "fileSize": 2387102,
+        "id": "doc-5j",
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "notes": "Mon, Feb 1 · 08:25 HAN T2 → 12:50 MNL T3 · 20kg checked · 7kg carry-on · Seats 24A/24B/24E/24F",
+        "name": "Cebu Pacific 5J 745 (HAN → MNL)"
+      },
+      {
+        "fileName": "",
+        "id": "doc-bana",
+        "fileType": "",
+        "ref": "",
+        "fileSize": 0,
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "status": "Pending",
+        "url": "",
+        "name": "Klook Ba Na Hills Tickets & Transfer",
+        "category": "Tickets",
+        "updatedAt": 1798609544652,
+        "notes": "Sun, Jan 24 · RT transfer + SunWorld admission."
+      },
+      {
+        "id": "doc-dom",
+        "url": "",
+        "status": "Pending",
+        "fileName": "",
+        "fileType": "",
+        "name": "Domestic Flight (DAD → HAN)",
+        "updatedAt": 1798609544744,
+        "fileSize": 0,
+        "notes": "Wed, Jan 27 · Time TBD · DAD → HAN · Baggage TBD · Seats TBD",
+        "category": "Flights",
+        "ref": "TBD",
+        "updatedBy": "c_tz7s89a7_1798608982217"
+      },
+      {
+        "fileType": "",
+        "name": "Vietnam eSIM & Travel Insurance",
+        "fileSize": 0,
+        "fileName": "",
+        "updatedAt": 1798609544854,
+        "ref": "",
+        "notes": "10-day data eSIM (Jan 23–Feb 1) + travel insurance policy.",
+        "url": "",
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "status": "Pending",
+        "id": "doc-esim",
+        "category": "Insurance"
+      },
+      {
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "ref": "",
+        "category": "Hotels",
+        "fileType": "",
+        "name": "Da Nang Hotel Confirmation",
+        "fileSize": 0,
+        "fileName": "",
+        "url": "",
+        "updatedAt": 1798609544950,
+        "id": "doc-hdn",
+        "status": "Pending",
+        "notes": "Jan 23–27 (4 nights) · Beachfront Hotel area."
+      },
+      {
+        "category": "Hotels",
+        "url": "",
+        "updatedAt": 1798609545069,
+        "id": "doc-hhn",
+        "fileName": "",
+        "name": "Hanoi Hotel Confirmation",
+        "notes": "Jan 27–Feb 1 (5 nights) · Old Quarter base.",
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "status": "Pending",
+        "ref": "",
+        "fileSize": 0,
+        "fileType": ""
+      },
+      {
+        "ref": "",
+        "updatedAt": 1798609545193,
+        "id": "doc-id",
+        "fileName": "",
+        "fileType": "",
+        "status": "Confirmed",
+        "fileSize": 0,
+        "category": "IDs",
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "name": "Passports & Valid IDs",
+        "url": "",
+        "notes": "4 pax · Ensure 6+ months validity past return date."
+      },
+      {
+        "fileType": "image/png",
+        "remoteUrl": "https://firebasestorage.googleapis.com/v0/b/vietnam-2027-2a8a4.firebasestorage.app/o/trips%2Fvietnam-2027%2Ffiles%2Fdoc-p4p_IMG_8545.png?alt=media&token=f1a2ab41-0d26-4381-aec3-dcda48cd4f03",
+        "fileSize": 671095,
+        "updatedAt": 1798609545283,
+        "url": "https://booking.pizza4ps.com/",
+        "id": "doc-p4p",
+        "name": "Pizza 4P's Hanoi Centre Reservation",
+        "updatedBy": "c_tz7s89a7_1798608982217",
+        "status": "Pending",
+        "ref": "",
+        "fileName": "IMG_8545.png",
+        "storagePath": "trips/vietnam-2027/files/doc-p4p_IMG_8545.png",
+        "notes": "Thu, Jan 28 lunch · Reservations open 30 days out.",
+        "category": "Dining"
+      },
+      {
+        "storagePath": "trips/vietnam-2027/files/doc-z2_Itinerary_MNL_DAD_23-01-2027_21423161008.pdf",
+        "fileName": "Itinerary_MNL_DAD_23-01-2027_21423161008.pdf",
+        "name": "AirAsia Z2 824 (MNL → DAD)",
+        "category": "Flights",
+        "remoteUrl": "https://firebasestorage.googleapis.com/v0/b/vietnam-2027-2a8a4.firebasestorage.app/o/trips%2Fvietnam-2027%2Ffiles%2Fdoc-z2_Itinerary_MNL_DAD_23-01-2027_21423161008.pdf?alt=media&token=44afe79f-e219-443e-842a-f5058a0543a6",
+        "ref": "SYLZWV",
+        "fileSize": 371025,
+        "status": "Confirmed",
+        "fileType": "application/pdf",
+        "id": "doc-z2",
+        "updatedAt": 1798609545398,
+        "notes": "Sat, Jan 23 · 13:50 MNL T1 → 15:20 DAD T2 · 20kg checked · 7kg carry-on · Seats TBD",
+        "url": "",
+        "updatedBy": "c_tz7s89a7_1798608982217"
+      }
     ];
 
     const DOC_CATEGORIES = ['All', 'Flights', 'Hotels', 'Tickets', 'Dining', 'Insurance', 'IDs'];
@@ -5700,16 +5985,25 @@
     function syncTripCardsFromDocs() {
       if (!Array.isArray(docsState)) return;
       const docText = (d) => `${d.name || ''} ${d.notes || ''} ${d.ref || ''} ${d.fileName || ''}`.toLowerCase();
+      const isPopulatedDoc = (d) => {
+        if (!d) return false;
+        const ref = String(d.ref || '').trim().toUpperCase();
+        const hasRef = ref !== '' && ref !== 'TBD' && ref !== 'PENDING' && ref !== 'N/A';
+        const hasFile = Boolean((d.fileName && d.fileName.trim()) || (d.remoteUrl && d.remoteUrl.trim()) || (d.storagePath && d.storagePath.trim()));
+        const hasUrl = Boolean(d.url && d.url.trim());
+        const isConfirmed = String(d.status || '').trim() === 'Confirmed';
+        return isConfirmed || hasFile || hasUrl || hasRef;
+      };
 
       // 1) Domestic Flight · DAD -> HAN
       const domCard = document.getElementById('domesticFlightCard');
       if (domCard) {
         const domDoc = docsState.find((d) => {
-          if (d.category !== 'Flights') return false;
+          if (d.category !== 'Flights' || !isPopulatedDoc(d)) return false;
           const t = docText(d);
-          if (/(5j\s*745|z2\s*824|gf9gyi|sylzwv|mnl|manila)/.test(t)) return false;
+          if (/\b(5j\s*745|z2\s*824|gf9gyi|sylzwv|mnl|manila)\b/.test(t)) return false;
           return (
-            (/dad/.test(t) && /han/.test(t)) ||
+            (/\bdad\b/.test(t) && /\bhan\b/.test(t)) ||
             (t.includes('da nang') && t.includes('hanoi')) ||
             t.includes('domestic')
           );
@@ -5770,7 +6064,7 @@
       const updateStayCard = (elId, dateLabel, dateBadgeCls, defaultName, defaultSub, defaultQuery, matcher) => {
         const el = document.getElementById(elId);
         if (!el) return;
-        const doc = docsState.find((d) => d.category === 'Hotels' && matcher(docText(d)));
+        const doc = docsState.find((d) => d.category === 'Hotels' && isPopulatedDoc(d) && matcher(docText(d)));
         if (doc) {
           const isConfirmed = (doc.status || 'Confirmed') === 'Confirmed';
           const statusBadge = isConfirmed
@@ -6588,12 +6882,10 @@
             if (typeof isDraggingActivity !== 'undefined' && isDraggingActivity) return;
             if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined' && data.updatedAt <= lastLocalItineraryAt) return;
             if (Array.isArray(data.days) && data.days.length > 0) {
-              if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined') {
-                lastLocalItineraryAt = Math.max(lastLocalItineraryAt, data.updatedAt);
-              }
+              const remoteTs = (data.updatedAt && Number(data.updatedAt)) || 0;
               fbApplyingRemote = true;
               itineraryDays = data.days.map((d) => ({ ...d, photo: typeof resolveDayPhoto === 'function' ? resolveDayPhoto(d) : d.photo }));
-              localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
+              persistItineraryLocal(itineraryDays, Math.max(lastLocalItineraryAt, remoteTs));
               if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
               if (typeof renderDayFilterPills === 'function') renderDayFilterPills();
               if (typeof renderItinerary === 'function') renderItinerary();
@@ -7298,12 +7590,13 @@
           if (snap.exists) {
             const data = snap.data();
             if (data && Array.isArray(data.days) && data.days.length > 0) {
-              if (data.updatedAt && typeof lastLocalItineraryAt !== 'undefined') {
-                lastLocalItineraryAt = Math.max(lastLocalItineraryAt, data.updatedAt);
+              const remoteTs = (data.updatedAt && Number(data.updatedAt)) || 0;
+              if (remoteTs && typeof lastLocalItineraryAt !== 'undefined' && remoteTs <= lastLocalItineraryAt) {
+                return;
               }
               fbApplyingRemote = true;
               itineraryDays = data.days.map((d) => ({ ...d, photo: typeof resolveDayPhoto === 'function' ? resolveDayPhoto(d) : d.photo }));
-              localStorage.setItem(ITINERARY_STORAGE_KEY, JSON.stringify(itineraryDays));
+              persistItineraryLocal(itineraryDays, Math.max(lastLocalItineraryAt, remoteTs));
               if (typeof renderHomeDestinations === 'function') renderHomeDestinations();
               if (typeof renderDayFilterPills === 'function') renderDayFilterPills();
               if (typeof renderItinerary === 'function') renderItinerary();
