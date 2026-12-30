@@ -6626,13 +6626,17 @@
     async function pushItineraryToFirebase() {
       if (!fbConnected || !fbDb || fbApplyingRemote) return;
       try {
+        // Strip embedded base64 day photos before writing to Firestore (1 MB doc limit);
+        // receiving devices re-attach the local high-res photos via resolveDayPhoto().
+        const compactDays = itineraryDays.map(({ photo, ...rest }) => rest);
         await fbDb.collection('trips').doc(getFbRoom()).collection('state').doc('itinerary').set({
-          days: itineraryDays,
+          days: compactDays,
           updatedBy: CLIENT_ID,
           updatedAt: (typeof lastLocalItineraryAt !== 'undefined' && lastLocalItineraryAt) ? lastLocalItineraryAt : Date.now(),
         });
       } catch (err) {
         console.warn('pushItinerary error:', err);
+        if (typeof showDocToast === 'function') showDocToast('Itinerary sync failed — check connection.');
       }
     }
 
@@ -7214,11 +7218,45 @@
         const startDay = getSmartDefaultDayLabel();
         if (activeDayFilter !== startDay) selectDayFilter(startDay);
       }
-      const savedCfgRaw = localStorage.getItem(FB_CFG_STORAGE_KEY);
-      const savedCfg = savedCfgRaw ? parseFirebaseConfig(savedCfgRaw) : DEFAULT_FIREBASE_CONFIG;
-      if (savedCfg) {
-        initFirebase(savedCfg, localStorage.getItem(FB_ROOM_STORAGE_KEY) || 'vietnam-2027', false);
+      function getActiveFbConfigAndRoom() {
+        const savedCfgRaw = localStorage.getItem(FB_CFG_STORAGE_KEY);
+        const cfg = (savedCfgRaw && parseFirebaseConfig(savedCfgRaw)) || DEFAULT_FIREBASE_CONFIG;
+        const room = (localStorage.getItem(FB_ROOM_STORAGE_KEY) || 'vietnam-2027').trim() || 'vietnam-2027';
+        return { cfg, room };
       }
+
+      let fbRetryTimer = null;
+      let fbRetryDelay = 5000;
+      async function autoConnectFirebase() {
+        if (fbConnected) return;
+        const { cfg, room } = getActiveFbConfigAndRoom();
+        if (!cfg) return;
+        await initFirebase(cfg, room, false);
+        if (fbConnected) {
+          fbRetryDelay = 5000;
+          if (fbRetryTimer) { clearTimeout(fbRetryTimer); fbRetryTimer = null; }
+        } else if (!fbRetryTimer) {
+          fbRetryTimer = setTimeout(() => {
+            fbRetryTimer = null;
+            fbRetryDelay = Math.min(30000, fbRetryDelay * 2);
+            autoConnectFirebase();
+          }, fbRetryDelay);
+        }
+      }
+
+      autoConnectFirebase();
+      window.addEventListener('online', () => {
+        if (!fbConnected) {
+          fbRetryDelay = 5000;
+          autoConnectFirebase();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !fbConnected) {
+          fbRetryDelay = 5000;
+          autoConnectFirebase();
+        }
+      });
     })();
   </script>
 
