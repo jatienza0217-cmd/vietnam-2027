@@ -868,6 +868,170 @@
     .card-sibling-lock {
       animation: cardSiblingLock 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
+
+    /* === DESKTOP / MAC RESPONSIVE ENHANCEMENTS (>= 1024px ONLY — mobile untouched) === */
+    @media (min-width: 1024px) {
+      body {
+        background-color: var(--soft) !important;
+      }
+
+      #app {
+        max-width: 1200px !important;
+        border-left: 1px solid rgb(var(--border-rgb) / 0.7);
+        border-right: 1px solid rgb(var(--border-rgb) / 0.7);
+      }
+
+      #tabCarouselTrack > .view-panel {
+        padding: 32px 44px 112px !important;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(var(--muted-rgb) / 0.35) transparent;
+      }
+      #tabCarouselTrack > .view-panel::-webkit-scrollbar {
+        width: 8px;
+      }
+      #tabCarouselTrack > .view-panel::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      #tabCarouselTrack > .view-panel::-webkit-scrollbar-thumb {
+        background-color: rgb(var(--muted-rgb) / 0.3);
+        border-radius: 999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      #tabCarouselTrack > .view-panel::-webkit-scrollbar-thumb:hover {
+        background-color: rgb(var(--muted-rgb) / 0.5);
+      }
+
+      /* Home tab: widescreen hero + 4-column Destinations grid */
+      #home-hero-slideshow {
+        min-height: 320px !important;
+        padding: 32px !important;
+      }
+      #homeDestinationsCarousel {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+        overflow-x: visible !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      #homeDestinationsCarousel > div {
+        width: 100% !important;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      }
+      #homeDestinationsCarousel > div:hover {
+        transform: translateY(-3px);
+      }
+
+      /* Itinerary tab: show all 10 days across full width without horizontal scroll */
+      #dayFilterPills {
+        justify-content: space-between !important;
+        gap: 10px !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      #dayFilterPills > button {
+        flex: 1 1 0% !important;
+        min-width: 72px !important;
+      }
+      #dayStripPrevBtn,
+      #dayStripNextBtn {
+        display: none !important;
+      }
+      #itineraryDayHeader > div {
+        height: 176px !important;
+      }
+      #itineraryList {
+        max-width: 920px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* Explore tab: lush 3-column grid on Mac */
+      #exploreGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+      }
+      #exploreGrid > div {
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      }
+      #exploreGrid > div:hover {
+        transform: translateY(-3px);
+      }
+
+      /* Files & Docs tab: crisp 2-column grid */
+      #docsList {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+      }
+      #docsList > * {
+        margin-top: 0 !important;
+      }
+
+      /* Floating macOS-style bottom dock (keeps horizontal nav thumb animation intact) */
+      #bottomNavDock {
+        max-width: 560px !important;
+        bottom: 20px !important;
+      }
+      #bottomNavDock.is-compact {
+        opacity: 0.94 !important;
+        transform: translateX(-50%) scale(1) !important;
+      }
+      #bottomNavDock .nav-btn {
+        cursor: pointer;
+      }
+      #bottomNavDock.is-compact .nav-btn {
+        padding: 8px 4px !important;
+      }
+      #bottomNavDock.is-compact .nav-btn span {
+        opacity: 1 !important;
+        max-height: 18px !important;
+      }
+
+      /* Scroll-to-bottom button tucked neatly beside the centered desktop dock */
+      #scrollToBottomBtn {
+        left: calc(50% - 332px) !important;
+        bottom: 28px !important;
+      }
+      #scrollToBottomBtn.dock-compact {
+        bottom: 28px !important;
+      }
+
+      /* Roomier desktop dialogs & PDF preview */
+      #detailModal .modal-sheet,
+      #activityModal .modal-sheet,
+      #flightsModal .modal-sheet,
+      #docModal .modal-sheet,
+      #settingsModal .modal-sheet,
+      #accomsModal .modal-sheet,
+      #deletedModal .modal-sheet {
+        max-width: 600px !important;
+      }
+      #filePreviewModal .modal-sheet {
+        max-width: 1024px !important;
+      }
+
+      /* Subtle desktop hover lift for stat tiles */
+      #tab-home .grid.grid-cols-3 > div {
+        padding: 18px 16px !important;
+        transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+      }
+      #tab-home .grid.grid-cols-3 > div:hover {
+        transform: translateY(-2px);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      #tabCarouselTrack > .view-panel {
+        padding-left: 52px !important;
+        padding-right: 52px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-canvas md:bg-soft">
@@ -1802,9 +1966,9 @@
             <textarea id="docNotes" rows="2" placeholder="Dates, check-in reminders, or pickup details..." class="w-full bg-canvas border border-bdr rounded-xl px-3 py-2.5 text-sm font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-tealPrimary/30 resize-none"></textarea>
           </div>
           <div>
-            <label for="docFileInput" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Attach File (PDF / Image)</label>
-            <input id="docFileInput" type="file" accept=".pdf,image/*" class="w-full text-xs text-slateMuted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-sageLight file:text-tealPrimary file:font-bold file:cursor-pointer" />
-            <p id="docExistingFile" class="text-[11px] text-tealPrimary font-semibold mt-1.5 hidden"></p>
+            <label for="docFileInput" class="block text-[11px] font-bold uppercase tracking-wider text-slateMuted mb-1">Attach Files (PDF / Image — multiple allowed)</label>
+            <input id="docFileInput" type="file" accept=".pdf,image/*" multiple class="w-full text-xs text-slateMuted file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-sageLight file:text-tealPrimary file:font-bold file:cursor-pointer" />
+            <div id="docExistingFile" class="mt-2 space-y-1.5 hidden"></div>
           </div>
           <div class="pt-3 border-t border-bdr flex items-center justify-between gap-2">
             <button id="docDeleteBtn" type="button" onclick="deleteCurrentDoc()" class="hidden px-4 py-2.5 rounded-xl bg-accent/15 text-accent text-xs font-bold hover:bg-accent/25 transition">Delete</button>
@@ -4986,6 +5150,7 @@
 
         scrub = {
           pointerId: e.pointerId,
+          pointerType: e.pointerType || 'touch',
           startX: e.clientX,
           startOffset: activeIdx * pillW,
           lastX: e.clientX,
@@ -4995,7 +5160,6 @@
           moved: false,
           previewIdx: activeIdx,
         };
-        try { track.setPointerCapture?.(e.pointerId); } catch (_) {}
       }
 
       function onMove(e) {
@@ -5004,6 +5168,9 @@
         if (!scrub.moved && Math.abs(dx) < 6) return;
         if (!scrub.moved) {
           scrub.moved = true;
+          if (scrub.pointerType !== 'mouse') {
+            try { track.setPointerCapture?.(e.pointerId); } catch (_) {}
+          }
           thumb.classList.add('is-scrubbing');
           if (navThumbStretchTimer) clearTimeout(navThumbStretchTimer);
         }
@@ -5042,6 +5209,14 @@
           }
           // Snap cleanly even if staying on same tab
           thumb.style.transform = `translate3d(${s.previewIdx * 100}%, 0, 0) scaleX(1) scaleY(1)`;
+        } else if (s.pointerType === 'mouse' && typeof e.clientX === 'number') {
+          const clickedBtn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
+          const targetTab = (clickedBtn && clickedBtn.dataset && clickedBtn.dataset.tab) || TAB_ORDER[indexFromClientX(e.clientX, s.rect)];
+          if (targetTab && targetTab !== activeTab) {
+            switchTab(targetTab);
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 120);
+          }
         }
       }
 
@@ -6103,7 +6278,7 @@
         if (!d) return false;
         const ref = String(d.ref || '').trim().toUpperCase();
         const hasRef = ref !== '' && ref !== 'TBD' && ref !== 'PENDING' && ref !== 'N/A';
-        const hasFile = Boolean((d.fileName && d.fileName.trim()) || (d.remoteUrl && d.remoteUrl.trim()) || (d.storagePath && d.storagePath.trim()));
+        const hasFile = Boolean((Array.isArray(d.files) && d.files.length > 0) || (d.fileName && d.fileName.trim()) || (d.remoteUrl && d.remoteUrl.trim()) || (d.storagePath && d.storagePath.trim()));
         const hasUrl = Boolean(d.url && d.url.trim());
         const isConfirmed = String(d.status || '').trim() === 'Confirmed';
         return isConfirmed || hasFile || hasUrl || hasRef;
@@ -6234,6 +6409,61 @@
       );
     }
 
+    function getDocFiles(doc) {
+      if (!doc) return [];
+      if (Array.isArray(doc.files) && doc.files.length > 0) {
+        return doc.files.filter(f => f && (f.fileName || f.remoteUrl)).map(f => ({
+          id: f.id || doc.id,
+          blobKey: f.blobKey || f.id || doc.id,
+          fileName: f.fileName || 'Attachment',
+          fileType: f.fileType || '',
+          fileSize: f.fileSize || 0,
+          remoteUrl: f.remoteUrl || '',
+          storagePath: f.storagePath || '',
+        }));
+      }
+      if (doc.fileName || doc.remoteUrl) {
+        return [{
+          id: doc.id,
+          blobKey: doc.id,
+          fileName: doc.fileName || 'Attachment',
+          fileType: doc.fileType || '',
+          fileSize: doc.fileSize || 0,
+          remoteUrl: doc.remoteUrl || '',
+          storagePath: doc.storagePath || '',
+        }];
+      }
+      return [];
+    }
+
+    let modalExistingFiles = [];
+    let modalRemovedBlobKeys = [];
+
+    function renderDocModalExistingFiles() {
+      const container = document.getElementById('docExistingFile');
+      if (!container) return;
+      if (!modalExistingFiles.length) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = modalExistingFiles.map((f, idx) => {
+        const kb = f.fileSize ? ` (${Math.max(1, Math.round(f.fileSize / 1024))} KB)` : '';
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-soft border border-bdr">
+            <span class="text-[11px] font-semibold text-tealPrimary truncate">${escapeHtmlInline(f.fileName)}${kb}</span>
+            <button type="button" onclick="removeModalExistingFile(${idx})" aria-label="Remove attachment" class="shrink-0 w-5 h-5 rounded-full bg-canvas text-slateMuted hover:text-accent hover:bg-accent/10 flex items-center justify-center text-xs font-bold leading-none transition">×</button>
+          </div>`;
+      }).join('');
+    }
+
+    function removeModalExistingFile(idx) {
+      const removed = modalExistingFiles.splice(idx, 1)[0];
+      if (removed && removed.blobKey) modalRemovedBlobKeys.push(removed.blobKey);
+      renderDocModalExistingFiles();
+    }
+
     function renderDocs() {
       syncTripCardsFromDocs();
       const pills = document.getElementById('docFilterPills');
@@ -6248,7 +6478,7 @@
 
       const filtered = activeDocCat === 'All' ? docsState : docsState.filter(d => d.category === activeDocCat);
       const confirmed = docsState.filter(d => d.status === 'Confirmed').length;
-      const attached = docsState.filter(d => d.fileName).length;
+      const attached = docsState.reduce((acc, d) => acc + getDocFiles(d).length, 0);
       sum.innerHTML = `<span>${confirmed}/${docsState.length} confirmed</span><span>${attached} file${attached === 1 ? '' : 's'} attached</span>`;
 
       if (!filtered.length) {
@@ -6258,7 +6488,12 @@
 
       list.innerHTML = filtered.map((d, i) => {
         const isOk = d.status === 'Confirmed';
-        const kb = d.fileSize ? `${Math.max(1, Math.round(d.fileSize / 1024))} KB` : '';
+        const files = getDocFiles(d);
+        const fileBtns = files.map(f => {
+          const kb = f.fileSize ? ` (${Math.max(1, Math.round(f.fileSize / 1024))} KB)` : '';
+          const shortName = f.fileName.length > 18 ? f.fileName.slice(0, 16) + '…' : f.fileName;
+          return `<button onclick="previewDocFile('${escapeHtmlInline(d.id)}', '${escapeHtmlInline(f.id)}')" class="px-3 py-1.5 rounded-xl bg-tealPrimary text-onPrimary text-[11px] font-bold">Open ${escapeHtmlInline(shortName)}${kb}</button>`;
+        }).join('');
         return `
           <div class="stagger-item bg-surface rounded-[20px] p-4 shadow-wander border border-bdr space-y-2.5" style="--stagger-i:${i}">
             <div class="flex items-start justify-between gap-3">
@@ -6266,16 +6501,16 @@
                 <div class="w-10 h-10 rounded-xl bg-sageLight flex items-center justify-center text-lg shrink-0">${docIcon(d.category)}</div>
                 <div class="min-w-0">
                   <h3 class="text-sm font-extrabold text-charcoal leading-snug">${d.name}</h3>
-                  <p class="text-[11px] font-semibold text-slateMuted mt-0.5">${d.category}${d.ref ? ` · Ref: <span class="text-charcoal font-bold">${d.ref}</span>` : ''}</p>
+                  <p class="text-[11px] font-semibold text-slateMuted mt-0.5">${d.category}${d.ref ? ` · Ref: <span class="text-charcoal font-bold">${d.ref}</span>` : ''}${files.length > 1 ? ` · ${files.length} files` : ''}</p>
                 </div>
               </div>
               <button onclick="toggleDocStatus('${d.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${isOk ? 'bg-soft text-tealPrimary' : 'bg-highlight text-onHighlight'}">${d.status}</button>
             </div>
             ${d.notes ? `<p class="text-xs text-slateMuted leading-relaxed">${d.notes}</p>` : ''}
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              ${d.fileName ? `<button onclick="previewDocFile('${d.id}')" class="px-3 py-1.5 rounded-xl bg-tealPrimary text-onPrimary text-[11px] font-bold">Open ${d.fileName.length > 18 ? d.fileName.slice(0,16)+'…' : d.fileName}${kb ? ` (${kb})` : ''}</button>` : ''}
+              ${fileBtns}
               ${d.url ? `<a href="${d.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sageLight text-tealPrimary text-[11px] font-bold">Open Link ↗</a>` : ''}
-              <button onclick="openDocModal('${d.id}')" class="ml-auto px-3 py-1.5 rounded-xl bg-canvas text-slateMuted hover:text-charcoal text-[11px] font-bold">${d.fileName ? 'Edit' : 'Attach / Edit'}</button>
+              <button onclick="openDocModal('${d.id}')" class="ml-auto px-3 py-1.5 rounded-xl bg-canvas text-slateMuted hover:text-charcoal text-[11px] font-bold">${files.length ? 'Edit / + File' : 'Attach / Edit'}</button>
             </div>
           </div>`;
       }).join('');
@@ -6307,12 +6542,9 @@
         document.getElementById('docRef').value = doc.ref || '';
         document.getElementById('docUrl').value = doc.url || '';
         document.getElementById('docNotes').value = doc.notes || '';
-        if (doc.fileName) {
-          existing.textContent = `Current file: ${doc.fileName}`;
-          existing.classList.remove('hidden');
-        } else {
-          existing.classList.add('hidden');
-        }
+        modalExistingFiles = getDocFiles(doc).map(f => Object.assign({}, f));
+        modalRemovedBlobKeys = [];
+        renderDocModalExistingFiles();
         delBtn.classList.remove('hidden');
       } else {
         title.textContent = 'Add Document';
@@ -6322,7 +6554,9 @@
         document.getElementById('docRef').value = '';
         document.getElementById('docUrl').value = '';
         document.getElementById('docNotes').value = '';
-        existing.classList.add('hidden');
+        modalExistingFiles = [];
+        modalRemovedBlobKeys = [];
+        renderDocModalExistingFiles();
         delBtn.classList.add('hidden');
       }
       modal.classList.remove('hidden');
@@ -6338,10 +6572,49 @@
     async function saveDocForm(e) {
       e.preventDefault();
       const fileInput = document.getElementById('docFileInput');
-      const file = fileInput.files?.[0] || null;
+      const selectedFiles = Array.from(fileInput.files || []);
       const id = editingDocId || `doc-${Date.now()}`;
       const existing = editingDocId ? docsState.find(d => d.id === editingDocId) : null;
 
+      // Start with kept existing attachments
+      const nextFiles = modalExistingFiles.map(f => Object.assign({}, f));
+
+      // Clean up any removed local blobs
+      for (const rk of modalRemovedBlobKeys) {
+        try { await deleteDocBlob(rk); } catch (_) {}
+      }
+
+      // Store & upload all newly picked files (appending, never replacing!)
+      for (let idx = 0; idx < selectedFiles.length; idx++) {
+        const file = selectedFiles[idx];
+        const fileId = `f-${Date.now()}-${idx}`;
+        const blobKey = `${id}__${fileId}`;
+        const fileEntry = {
+          id: fileId,
+          blobKey,
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSize: file.size || 0,
+          remoteUrl: '',
+          storagePath: '',
+        };
+        try {
+          await putDocBlob(blobKey, file);
+          if (typeof uploadDocBlobToFirebase === 'function') {
+            const uploaded = await uploadDocBlobToFirebase(blobKey, file);
+            if (uploaded) {
+              fileEntry.remoteUrl = uploaded.url;
+              fileEntry.storagePath = uploaded.path;
+            }
+          }
+          nextFiles.push(fileEntry);
+        } catch (err) {
+          showDocToast('Could not store file ' + file.name + ': ' + err.message);
+        }
+      }
+
+      // Mirror first file to legacy top-level fields for 100% backward compatibility
+      const primary = nextFiles[0] || null;
       const entry = {
         id,
         name: document.getElementById('docName').value.trim(),
@@ -6350,34 +6623,20 @@
         ref: document.getElementById('docRef').value.trim(),
         url: document.getElementById('docUrl').value.trim(),
         notes: document.getElementById('docNotes').value.trim(),
-        fileName: existing?.fileName || '',
-        fileType: existing?.fileType || '',
-        fileSize: existing?.fileSize || 0,
+        files: nextFiles,
+        fileName: primary ? primary.fileName : '',
+        fileType: primary ? primary.fileType : '',
+        fileSize: primary ? primary.fileSize : 0,
+        remoteUrl: primary ? (primary.remoteUrl || '') : '',
+        storagePath: primary ? (primary.storagePath || '') : '',
       };
-
-      if (file) {
-        try {
-          await putDocBlob(id, file);
-          entry.fileName = file.name;
-          entry.fileType = file.type || 'application/octet-stream';
-          if (typeof uploadDocBlobToFirebase === 'function') {
-            const uploaded = await uploadDocBlobToFirebase(id, file);
-            if (uploaded) {
-              entry.remoteUrl = uploaded.url;
-              entry.storagePath = uploaded.path;
-            }
-          }
-          entry.fileSize = file.size;
-        } catch (err) {
-          showDocToast('Could not store file: ' + err.message);
-        }
-      }
 
       if (existing) {
         Object.assign(existing, entry);
       } else {
         docsState.unshift(entry);
       }
+      modalRemovedBlobKeys = [];
       saveDocsState();
       if (typeof pushDocToFirebase === 'function') pushDocToFirebase(entry);
       closeDocModal();
@@ -6387,9 +6646,16 @@
     async function deleteCurrentDoc() {
       if (!editingDocId) return;
       const id = editingDocId;
+      const targetDoc = docsState.find(d => d.id === id);
+      const keysToDelete = new Set([id]);
+      getDocFiles(targetDoc).forEach(f => {
+        if (f.blobKey) keysToDelete.add(f.blobKey);
+      });
       docsState = docsState.filter(d => d.id !== id);
       saveDocsState();
-      await deleteDocBlob(id);
+      for (const k of keysToDelete) {
+        try { await deleteDocBlob(k); } catch (_) {}
+      }
       if (typeof deleteDocFromFirebase === 'function') deleteDocFromFirebase(id);
       closeDocModal();
       renderDocs();
@@ -6615,28 +6881,37 @@
       return false;
     }
 
-    async function previewDocFile(id) {
+    async function previewDocFile(id, fileId) {
       const doc = docsState.find(d => d.id === id);
-      if (!doc || !doc.fileName) return;
-      const blob = await getDocBlob(id);
+      if (!doc) return;
+      const allFiles = getDocFiles(doc);
+      if (!allFiles.length) return;
+      const activeFile = (fileId ? allFiles.find(f => f.id === fileId) : null) || allFiles[0];
+      const blobKey = activeFile.blobKey || id;
+      let blob = await getDocBlob(blobKey);
+      if (!blob && blobKey !== id) blob = await getDocBlob(id);
       if (currentPreviewUrl && currentPreviewUrl.startsWith('blob:')) URL.revokeObjectURL(currentPreviewUrl);
       if (blob) {
         currentPreviewUrl = URL.createObjectURL(blob);
-      } else if (doc.remoteUrl) {
-        currentPreviewUrl = doc.remoteUrl;
+      } else if (activeFile.remoteUrl) {
+        currentPreviewUrl = activeFile.remoteUrl;
       } else {
         showDocToast('File not found on this device — re-attach it in Edit.');
         return;
       }
 
+      const activeFileName = activeFile.fileName || 'Attachment';
+      const activeFileType = activeFile.fileType || '';
+      const activeRemoteUrl = activeFile.remoteUrl || '';
+
       previewZoom = 1;
       previewPdfDoc = null;
       previewIsImage = false;
       previewBlobRef = blob || null;
-      previewFileName = doc.fileName;
+      previewFileName = activeFileName;
       updatePreviewZoomUI();
 
-      document.getElementById('filePreviewTitle').textContent = doc.fileName;
+      document.getElementById('filePreviewTitle').textContent = activeFileName;
       const metaEl = document.getElementById('filePreviewMeta');
       if (metaEl) metaEl.textContent = doc.category ? (doc.category + (doc.ref ? ' · Ref: ' + doc.ref : '')) : '';
       const info = document.getElementById('previewPageInfo');
@@ -6644,16 +6919,16 @@
 
       const dl = document.getElementById('filePreviewDownload');
       dl.href = currentPreviewUrl;
-      dl.download = doc.fileName;
+      dl.download = activeFileName;
 
       const body = document.getElementById('filePreviewBody');
       const modal = document.getElementById('filePreviewModal');
       modal.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
 
-      const safeFileName = doc.fileName || 'Attachment';
-      const isImg = (doc.fileType || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(safeFileName);
-      const isPdf = (doc.fileType || '').includes('pdf') || /\.pdf$/i.test(safeFileName);
+      const safeFileName = activeFileName;
+      const isImg = activeFileType.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(safeFileName);
+      const isPdf = activeFileType.includes('pdf') || /\.pdf$/i.test(safeFileName);
 
       if (isImg) {
         previewIsImage = true;
@@ -6666,16 +6941,16 @@
           const pdfjsLib = await loadPdfJsOnce();
           if (blob) {
             pdfBytes = await blob.arrayBuffer();
-          } else if (doc.remoteUrl) {
+          } else if (activeRemoteUrl) {
             // Try direct CORS fetch first so PDF.js gets clean bytes without range-request issues
             try {
-              const resp = await fetch(doc.remoteUrl, { mode: 'cors' });
+              const resp = await fetch(activeRemoteUrl, { mode: 'cors' });
               if (resp.ok) {
                 const fetchedBlob = await resp.blob();
                 previewBlobRef = fetchedBlob;
                 pdfBytes = await fetchedBlob.arrayBuffer();
                 if (typeof putDocBlob === 'function') {
-                  putDocBlob(id, fetchedBlob).catch(() => {});
+                  putDocBlob(blobKey, fetchedBlob).catch(() => {});
                 }
               }
             } catch (fetchErr) {
@@ -6688,7 +6963,7 @@
               return pdfjsLib.getDocument(Object.assign({ data: pdfBytes.slice(0) }, extraOpts)).promise;
             }
             return pdfjsLib.getDocument(Object.assign({
-              url: doc.remoteUrl,
+              url: activeRemoteUrl,
               withCredentials: false,
               disableRange: true,
               disableStream: true,
@@ -6708,7 +6983,7 @@
         } catch (err) {
           if (document.getElementById('filePreviewModal').classList.contains('hidden')) return;
           console.warn('PDF.js fallback:', err);
-          const safeUrl = doc.remoteUrl || currentPreviewUrl;
+          const safeUrl = activeRemoteUrl || currentPreviewUrl;
           const isRemoteHttps = /^https:\/\//i.test(safeUrl || '');
           const embedSrc = isRemoteHttps
             ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(safeUrl)}`
